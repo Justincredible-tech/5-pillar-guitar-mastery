@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chromatic Tuner | 5-Pillar Guitar Mastery</title>
+  <meta name="description" content="Precise chromatic guitar tuner with visual pitch detection.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .tuner-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xl);
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    
+    .tuner-display {
+      width: 100%;
+      background: var(--color-surface-container);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      text-align: center;
+    }
+    
+    .tuner-note {
+      font-family: var(--font-display);
+      font-size: 6rem;
+      font-weight: 700;
+      color: var(--color-on-surface);
+      line-height: 1;
+      transition: color 0.15s;
+    }
+    
+    .tuner-note.in-tune {
+      color: #4CAF50;
+    }
+    
+    .tuner-note.flat {
+      color: var(--pillar-rhythm);
+    }
+    
+    .tuner-note.sharp {
+      color: var(--pillar-mechanics);
+    }
+    
+    .tuner-octave {
+      font-size: 2rem;
+      color: var(--color-on-surface-dim);
+      vertical-align: sub;
+    }
+    
+    .tuner-frequency {
+      font-size: 1rem;
+      color: var(--color-on-surface-dim);
+      margin-top: var(--space-sm);
+    }
+    
+    .tuner-meter {
+      width: 100%;
+      height: 120px;
+      position: relative;
+      margin: var(--space-lg) 0;
+    }
+    
+    .meter-arc {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .meter-needle {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      width: 4px;
+      height: 80px;
+      background: linear-gradient(to top, var(--color-primary), var(--color-primary));
+      border-radius: 2px;
+      transform-origin: bottom center;
+      transform: translateX(-50%) rotate(0deg);
+      transition: transform 0.1s ease-out;
+      box-shadow: 0 0 10px var(--color-primary);
+    }
+    
+    .meter-needle::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 16px;
+      background: var(--color-primary);
+      border-radius: 50%;
+    }
+    
+    .meter-center {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 90px;
+      background: rgba(76, 175, 80, 0.3);
+    }
+    
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 var(--space-md);
+      margin-top: var(--space-sm);
+    }
+    
+    .meter-label {
+      font-size: 0.75rem;
+      color: var(--color-on-surface-dim);
+    }
+    
+    .cents-display {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+    }
+    
+    .cents-display.in-tune {
+      color: #4CAF50;
+    }
+    
+    .cents-display.flat {
+      color: var(--pillar-rhythm);
+    }
+    
+    .cents-display.sharp {
+      color: var(--pillar-mechanics);
+    }
+    
+    .tuner-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      margin-bottom: var(--space-md);
+    }
+    
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-outline);
+    }
+    
+    .status-dot.listening {
+      background: #4CAF50;
+      animation: pulse-dot 1s infinite;
+    }
+    
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .status-dot.error {
+      background: var(--pillar-mechanics);
+    }
+    
+    .start-button {
+      width: 100%;
+      padding: var(--space-lg);
+      border: 2px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--color-primary);
+      font-size: 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .start-button:hover {
+      background: rgba(247, 169, 40, 0.1);
+    }
+    
+    .start-button.active {
+      background: var(--color-primary);
+      color: #1a1a1a;
+    }
+    
+    .string-buttons {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .string-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid var(--color-outline);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+    }
+    
+    .string-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-surface-elevated);
+    }
+    
+    .string-btn.active {
+      border-color: #4CAF50;
+      background: rgba(76, 175, 80, 0.2);
+      color: #4CAF50;
+    }
+    
+    .string-btn .note {
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+    
+    .string-btn .string-num {
+      font-size: 0.625rem;
+      opacity: 0.7;
+    }
+    
+    .tuning-select {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .tuning-btn {
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    
+    .tuning-btn:hover {
+      border-color: var(--color-primary);
+    }
+    
+    .tuning-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+    
+    .pitch-bars {
+      display: flex;
+      gap: 2px;
+      justify-content: center;
+      align-items: flex-end;
+      height: 40px;
+      margin: var(--space-md) 0;
+    }
+    
+    .pitch-bar {
+      width: 8px;
+      background: var(--color-surface-elevated);
+      border-radius: 2px;
+      transition: height 0.05s, background 0.1s;
+    }
+    
+    .pitch-bar.active {
+      background: var(--color-primary);
+    }
+    
+    .in-tune-glow {
+      animation: glow 0.5s ease-in-out;
+    }
+    
+    @keyframes glow {
+      0%, 100% { box-shadow: none; }
+      50% { box-shadow: 0 0 30px rgba(76, 175, 80, 0.5); }
+    }
+
+    /* Tuner responsive styles */
+    @media (max-width: 600px) {
+      .tuner-container {
+        gap: var(--space-lg);
+        max-width: 100%;
+      }
+
+      .tuner-display {
+        padding: var(--space-lg);
+      }
+
+      .tuner-note {
+        font-size: 4rem;
+      }
+
+      .tuner-octave {
+        font-size: 1.5rem;
+      }
+
+      .tuner-meter {
+        height: 100px;
+      }
+
+      .meter-needle {
+        height: 65px;
+      }
+
+      .string-btn {
+        padding: var(--space-xs) var(--space-sm);
+        min-width: 44px;
+      }
+
+      .start-button {
+        padding: var(--space-md);
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .tuner-note {
+        font-size: 3rem;
+      }
+
+      .tuner-octave {
+        font-size: 1.25rem;
+      }
+
+      .tuner-meter {
+        height: 80px;
+      }
+
+      .meter-needle {
+        height: 55px;
+      }
+
+      .tuner-display {
+        padding: var(--space-md);
+      }
+
+      .string-btn {
+        min-width: 40px;
+        font-size: 0.875rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="amp-cabinet">
+      <div class="amp-panel">
+        <a href="index.html" class="amp-logo" style="text-decoration: none;">5-PILLAR AMP</a>
+        <div class="amp-controls">
+          <div class="amp-vu">
+            <div class="amp-vu__display">
+              <div class="amp-vu__needle" id="vu-needle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="amp-speaker">
+        <h1 class="amp-speaker__title">
+          <span class="led" id="led"></span>
+          Chromatic Tuner
+        </h1>
+        <p class="amp-speaker__subtitle">Precision pitch detection</p>
+      </div>
+    </section>
+
+    <section class="pedalboard">
+      <nav class="nav-tools">
+        <a href="index.html" class="nav-tool">Home</a>
+        <a href="chords.html" class="nav-tool">Chords</a>
+        <a href="scales.html" class="nav-tool">Scales</a>
+        <a href="circle-of-fifths.html" class="nav-tool">Circle of 5ths</a>
+        <a href="metronome.html" class="nav-tool">Metronome</a>
+        <a href="tuner.html" class="nav-tool active">Tuner</a>
+        <a href="practice.html" class="nav-tool">Practice</a>
+      </nav>
+
+      <div class="tuner-container">
+        <div class="tuner-status">
+          <div class="status-dot" id="status-dot"></div>
+          <span id="status-text">Click to start tuning</span>
+        </div>
+
+        <button class="start-button" id="start-btn">
+          🎸 Start Tuner
+        </button>
+
+        <div class="tuner-display" id="tuner-display" style="display: none;">
+          <div class="pitch-bars" id="pitch-bars">
+            <div class="pitch-bar" style="height: 10px;"></div>
+            <div class="pitch-bar" style="height: 15px;"></div>
+            <div class="pitch-bar" style="height: 20px;"></div>
+            <div class="pitch-bar" style="height: 25px;"></div>
+            <div class="pitch-bar" style="height: 30px;"></div>
+            <div class="pitch-bar" style="height: 35px;"></div>
+            <div class="pitch-bar" style="height: 40px;"></div>
+            <div class="pitch-bar" style="height: 35px;"></div>
+            <div class="pitch-bar" style="height: 30px;"></div>
+            <div class="pitch-bar" style="height: 25px;"></div>
+            <div class="pitch-bar" style="height: 20px;"></div>
+            <div class="pitch-bar" style="height: 15px;"></div>
+            <div class="pitch-bar" style="height: 10px;"></div>
+          </div>
+          
+          <div class="tuner-note" id="note-display">--</div>
+          <div class="tuner-frequency" id="freq-display">-- Hz</div>
+          
+          <div class="tuner-meter">
+            <svg class="meter-arc" viewBox="0 0 200 100">
+              <path d="M 20 90 A 80 80 0 0 1 180 90" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8" stroke-linecap="round"/>
+              <path d="M 95 90 A 5 5 0 0 1 105 90" fill="none" stroke="rgba(76,175,80,0.5)" stroke-width="12" stroke-linecap="round"/>
+            </svg>
+            <div class="meter-center"></div>
+            <div class="meter-needle" id="meter-needle"></div>
+          </div>
+          
+          <div class="meter-labels">
+            <span class="meter-label">♭ Flat</span>
+            <span class="cents-display" id="cents-display">0¢</span>
+            <span class="meter-label">Sharp ♯</span>
+          </div>
+        </div>
+
+        <div class="tuning-select">
+          <button class="tuning-btn active" data-tuning="standard">Standard</button>
+          <button class="tuning-btn" data-tuning="dropD">Drop D</button>
+          <button class="tuning-btn" data-tuning="halfDown">Half Step Down</button>
+          <button class="tuning-btn" data-tuning="openG">Open G</button>
+          <button class="tuning-btn" data-tuning="dadgad">DADGAD</button>
+        </div>
+
+        <div class="string-buttons" id="string-buttons"></div>
+
+        <div class="card" style="text-align: center; margin-top: var(--space-lg);">
+          <p style="color: var(--color-on-surface-dim); font-size: 0.875rem;">
+            <strong>Tip:</strong> Play a single note clearly and let it ring. 
+            The tuner works best with clean, sustained notes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__text">5-Pillar Guitar Mastery System</p>
+    </footer>
+  </div>
+
+  <script>
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const A4_FREQ = 440;
+    
+    const TUNINGS = {
+      standard: { name: 'Standard', notes: ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'] },
+      dropD: { name: 'Drop D', notes: ['D2', 'A2', 'D3', 'G3', 'B3', 'E4'] },
+      halfDown: { name: 'Half Step Down', notes: ['Eb2', 'Ab2', 'Db3', 'Gb3', 'Bb3', 'Eb4'] },
+      openG: { name: 'Open G', notes: ['D2', 'G2', 'D3', 'G3', 'B3', 'D4'] },
+      dadgad: { name: 'DADGAD', notes: ['D2', 'A2', 'D3', 'G3', 'A3', 'D4'] }
+    };
+
+    let audioContext = null;
+    let analyser = null;
+    let mediaStream = null;
+    let isListening = false;
+    let currentTuning = 'standard';
+    let animationId = null;
+
+    function noteToFreq(note) {
+      const match = note.match(/^([A-G]#?)(\d)$/);
+      if (!match) return 0;
+      
+      const noteName = match[1];
+      const octave = parseInt(match[2]);
+      const noteIndex = NOTE_NAMES.indexOf(noteName);
+      
+      const semitonesFromA4 = (octave - 4) * 12 + noteIndex - 9;
+      return A4_FREQ * Math.pow(2, semitonesFromA4 / 12);
+    }
+
+    function freqToNote(freq) {
+      if (freq < 20) return { note: '--', octave: '', cents: 0 };
+      
+      const semitonesFromA4 = 12 * Math.log2(freq / A4_FREQ);
+      const nearestSemitone = Math.round(semitonesFromA4);
+      const cents = Math.round((semitonesFromA4 - nearestSemitone) * 100);
+      
+      const noteIndex = ((nearestSemitone % 12) + 12 + 9) % 12;
+      const octave = Math.floor((nearestSemitone + 9) / 12) + 4;
+      
+      return {
+        note: NOTE_NAMES[noteIndex],
+        octave: octave,
+        cents: cents,
+        frequency: freq
+      };
+    }
+
+    function autoCorrelate(buffer, sampleRate) {
+      const SIZE = buffer.length;
+      const MAX_SAMPLES = Math.floor(SIZE / 2);
+      let bestOffset = -1;
+      let bestCorrelation = 0;
+      let rms = 0;
+      let foundGoodCorrelation = false;
+      const correlations = new Array(MAX_SAMPLES);
+
+      for (let i = 0; i < SIZE; i++) {
+        const val = buffer[i];
+        rms += val * val;
+      }
+      rms = Math.sqrt(rms / SIZE);
+      
+      if (rms < 0.01) return -1;
+
+      let lastCorrelation = 1;
+      for (let offset = 0; offset < MAX_SAMPLES; offset++) {
+        let correlation = 0;
+
+        for (let i = 0; i < MAX_SAMPLES; i++) {
+          correlation += Math.abs((buffer[i]) - (buffer[i + offset]));
+        }
+        correlation = 1 - (correlation / MAX_SAMPLES);
+        correlations[offset] = correlation;
+
+        if ((correlation > 0.9) && (correlation > lastCorrelation)) {
+          foundGoodCorrelation = true;
+          if (correlation > bestCorrelation) {
+            bestCorrelation = correlation;
+            bestOffset = offset;
+          }
+        } else if (foundGoodCorrelation) {
+          const shift = (correlations[bestOffset + 1] - correlations[bestOffset - 1]) / correlations[bestOffset];
+          return sampleRate / (bestOffset + (8 * shift));
+        }
+        lastCorrelation = correlation;
+      }
+      
+      if (bestCorrelation > 0.01) {
+        return sampleRate / bestOffset;
+      }
+      return -1;
+    }
+
+    function updateDisplay(noteInfo) {
+      const noteDisplay = document.getElementById('note-display');
+      const freqDisplay = document.getElementById('freq-display');
+      const centsDisplay = document.getElementById('cents-display');
+      const needle = document.getElementById('meter-needle');
+      const led = document.getElementById('led');
+      const tunerDisplay = document.getElementById('tuner-display');
+      
+      if (noteInfo.note === '--') {
+        noteDisplay.textContent = '--';
+        noteDisplay.className = 'tuner-note';
+        freqDisplay.textContent = '-- Hz';
+        centsDisplay.textContent = '0¢';
+        centsDisplay.className = 'cents-display';
+        needle.style.transform = 'translateX(-50%) rotate(0deg)';
+        return;
+      }
+      
+      noteDisplay.innerHTML = `${noteInfo.note}<span class="tuner-octave">${noteInfo.octave}</span>`;
+      freqDisplay.textContent = `${noteInfo.frequency.toFixed(1)} Hz`;
+      
+      const cents = noteInfo.cents;
+      const isInTune = Math.abs(cents) <= 5;
+      const isFlat = cents < -5;
+      const isSharp = cents > 5;
+      
+      noteDisplay.className = 'tuner-note' + (isInTune ? ' in-tune' : isFlat ? ' flat' : ' sharp');
+      
+      centsDisplay.textContent = (cents >= 0 ? '+' : '') + cents + '¢';
+      centsDisplay.className = 'cents-display' + (isInTune ? ' in-tune' : isFlat ? ' flat' : ' sharp');
+      
+      const rotation = (cents / 50) * 45;
+      needle.style.transform = `translateX(-50%) rotate(${Math.max(-45, Math.min(45, rotation))}deg)`;
+      
+      if (isInTune) {
+        led.style.background = '#4CAF50';
+        led.style.boxShadow = '0 0 10px #4CAF50, 0 0 20px #4CAF50';
+        tunerDisplay.classList.add('in-tune-glow');
+        setTimeout(() => tunerDisplay.classList.remove('in-tune-glow'), 500);
+      } else {
+        led.style.background = 'var(--color-primary)';
+        led.style.boxShadow = '0 0 5px var(--color-primary)';
+      }
+      
+      updateStringButtons(noteInfo);
+    }
+
+    function updateStringButtons(noteInfo) {
+      const buttons = document.querySelectorAll('.string-btn');
+      const tuning = TUNINGS[currentTuning];
+      
+      buttons.forEach((btn, i) => {
+        const targetNote = tuning.notes[i];
+        const targetNoteOnly = targetNote.replace(/\d/, '');
+        const isMatch = noteInfo.note === targetNoteOnly && Math.abs(noteInfo.cents) <= 10;
+        btn.classList.toggle('active', isMatch);
+      });
+    }
+
+    function updatePitchBars(buffer) {
+      const bars = document.querySelectorAll('.pitch-bar');
+      const rms = Math.sqrt(buffer.reduce((sum, val) => sum + val * val, 0) / buffer.length);
+      const volume = Math.min(1, rms * 10);
+      
+      bars.forEach((bar, i) => {
+        const centerIndex = 6;
+        const distanceFromCenter = Math.abs(i - centerIndex);
+        const baseHeight = 40 - distanceFromCenter * 5;
+        const height = baseHeight * volume;
+        bar.style.height = Math.max(5, height) + 'px';
+        bar.classList.toggle('active', volume > 0.1);
+      });
+    }
+
+    function analyze() {
+      if (!isListening) return;
+      
+      const buffer = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(buffer);
+      
+      updatePitchBars(buffer);
+      
+      const freq = autoCorrelate(buffer, audioContext.sampleRate);
+      
+      if (freq > 0) {
+        const noteInfo = freqToNote(freq);
+        updateDisplay(noteInfo);
+        
+        const vuNeedle = document.getElementById('vu-needle');
+        const rotation = Math.min(30, Math.abs(noteInfo.cents) * 0.5);
+        vuNeedle.style.transform = `rotate(${rotation}deg)`;
+      } else {
+        updateDisplay({ note: '--', octave: '', cents: 0 });
+      }
+      
+      animationId = requestAnimationFrame(analyze);
+    }
+
+    async function startTuner() {
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        mediaStream = await navigator.mediaDevices.getUserMedia({ 
+          audio: { 
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          } 
+        });
+        
+        const source = audioContext.createMediaStreamSource(mediaStream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 4096;
+        analyser.smoothingTimeConstant = 0.8;
+        source.connect(analyser);
+        
+        isListening = true;
+        
+        document.getElementById('status-dot').className = 'status-dot listening';
+        document.getElementById('status-text').textContent = 'Listening...';
+        document.getElementById('start-btn').textContent = '⏹ Stop Tuner';
+        document.getElementById('start-btn').classList.add('active');
+        document.getElementById('tuner-display').style.display = 'block';
+        
+        analyze();
+        
+      } catch (err) {
+        console.error('Error accessing microphone:', err);
+        document.getElementById('status-dot').className = 'status-dot error';
+        document.getElementById('status-text').textContent = 'Microphone access denied';
+      }
+    }
+
+    function stopTuner() {
+      isListening = false;
+      
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      
+      if (audioContext) {
+        audioContext.close();
+        audioContext = null;
+      }
+      
+      document.getElementById('status-dot').className = 'status-dot';
+      document.getElementById('status-text').textContent = 'Click to start tuning';
+      document.getElementById('start-btn').textContent = '🎸 Start Tuner';
+      document.getElementById('start-btn').classList.remove('active');
+    }
+
+    function renderStringButtons() {
+      const container = document.getElementById('string-buttons');
+      const tuning = TUNINGS[currentTuning];
+      
+      container.innerHTML = tuning.notes.map((note, i) => `
+        <div class="string-btn">
+          <span class="note">${note.replace(/\d/, '')}</span>
+          <span class="string-num">${6 - i}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      if (isListening) {
+        stopTuner();
+      } else {
+        startTuner();
+      }
+    });
+
+    document.querySelectorAll('.tuning-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tuning-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTuning = btn.dataset.tuning;
+        renderStringButtons();
+      });
+    });
+
+    renderStringButtons();
+  </script>
+</body>
+</html>

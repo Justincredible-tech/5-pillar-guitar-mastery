@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metronome | 5-Pillar Guitar Mastery</title>
+  <meta name="description" content="Practice with a precise metronome featuring tap tempo and time signatures.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .metronome-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xl);
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    
+    .tempo-display {
+      text-align: center;
+      background: var(--color-surface-container);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl) var(--space-2xl);
+      width: 100%;
+    }
+    
+    .tempo-display__bpm {
+      font-family: var(--font-display);
+      font-size: 5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      line-height: 1;
+    }
+    
+    .tempo-display__label {
+      font-size: 1rem;
+      color: var(--color-on-surface-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-top: var(--space-xs);
+    }
+    
+    .tempo-display__marking {
+      font-size: 0.875rem;
+      color: var(--color-on-surface);
+      margin-top: var(--space-sm);
+      font-style: italic;
+    }
+    
+    .tempo-slider {
+      width: 100%;
+      padding: var(--space-md) 0;
+    }
+    
+    .tempo-slider input {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--color-surface-elevated);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    
+    .tempo-slider input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    
+    .tempo-slider input::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      cursor: pointer;
+      border: none;
+    }
+    
+    .tempo-buttons {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .tempo-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--color-outline);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .tempo-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-surface-elevated);
+    }
+    
+    .tempo-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .play-button {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid var(--color-primary);
+      background: var(--color-surface-container);
+      color: var(--color-primary);
+      font-size: 3rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    
+    .play-button:hover {
+      background: rgba(247, 169, 40, 0.1);
+      transform: scale(1.05);
+    }
+    
+    .play-button.playing {
+      background: var(--color-primary);
+      color: #1a1a1a;
+      animation: pulse 0.5s ease-in-out;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(247, 169, 40, 0.4); }
+      50% { box-shadow: 0 0 0 20px rgba(247, 169, 40, 0); }
+    }
+    
+    .beat-indicator {
+      display: flex;
+      gap: var(--space-md);
+      justify-content: center;
+    }
+    
+    .beat-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--color-surface-elevated);
+      border: 2px solid var(--color-outline);
+      transition: all 0.1s;
+    }
+    
+    .beat-dot.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      box-shadow: 0 0 12px var(--color-primary);
+    }
+    
+    .beat-dot.downbeat {
+      width: 24px;
+      height: 24px;
+    }
+    
+    .beat-dot.downbeat.active {
+      background: var(--pillar-mechanics);
+      border-color: var(--pillar-mechanics);
+      box-shadow: 0 0 16px var(--pillar-mechanics);
+    }
+    
+    .time-signature {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .time-btn {
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    
+    .time-btn:hover {
+      border-color: var(--color-primary);
+    }
+    
+    .time-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+    
+    .tap-tempo {
+      width: 100%;
+      padding: var(--space-lg);
+      border: 2px dashed var(--color-outline);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--color-on-surface);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    
+    .tap-tempo:hover {
+      border-color: var(--color-primary);
+      background: rgba(247, 169, 40, 0.05);
+    }
+    
+    .tap-tempo:active {
+      background: rgba(247, 169, 40, 0.2);
+      border-style: solid;
+    }
+    
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: var(--space-md);
+      background: var(--color-surface-container);
+      border-radius: var(--radius-sm);
+    }
+    
+    .settings-row__label {
+      color: var(--color-on-surface);
+      font-weight: 500;
+    }
+    
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+    }
+    
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--color-surface-elevated);
+      border-radius: 26px;
+      transition: 0.3s;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--color-on-surface);
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: var(--color-primary);
+    }
+    
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(22px);
+      background-color: #1a1a1a;
+    }
+    
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      width: 100%;
+    }
+    
+    .volume-control input {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--color-surface-elevated);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    
+    .volume-control input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      cursor: pointer;
+    }
+
+    .presets {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .preset-btn {
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface-dim);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    
+    .preset-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-on-surface);
+    }
+
+    .subdivision-selector {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: var(--space-md);
+    }
+
+    .subdiv-btn {
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .subdiv-btn:hover {
+      border-color: var(--color-primary);
+    }
+
+    .subdiv-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+
+    .subdiv-btn__label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .subdiv-btn__desc {
+      font-size: 0.625rem;
+      opacity: 0.8;
+    }
+
+    .subdiv-indicator {
+      display: flex;
+      gap: 3px;
+      margin-top: var(--space-xs);
+    }
+
+    .subdiv-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-outline);
+      transition: all 0.1s;
+    }
+
+    .subdiv-dot.active {
+      background: var(--pillar-fretboard);
+      box-shadow: 0 0 6px var(--pillar-fretboard);
+    }
+
+    /* Metronome responsive styles */
+    @media (max-width: 600px) {
+      .metronome-container {
+        gap: var(--space-lg);
+        max-width: 100%;
+      }
+
+      .tempo-display {
+        padding: var(--space-lg) var(--space-md);
+      }
+
+      .tempo-display__bpm {
+        font-size: 3.5rem;
+      }
+
+      .tempo-display__label {
+        font-size: 0.875rem;
+      }
+
+      .play-button {
+        width: 100px;
+        height: 100px;
+        font-size: 2.5rem;
+      }
+
+      .tempo-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+      }
+
+      .time-btn {
+        padding: var(--space-xs) var(--space-sm);
+        font-size: 0.875rem;
+      }
+
+      .subdiv-btn {
+        padding: var(--space-xs) var(--space-sm);
+      }
+
+      .subdiv-btn__label {
+        font-size: 0.75rem;
+      }
+
+      .subdiv-btn__desc {
+        font-size: 0.5625rem;
+      }
+
+      .settings-row {
+        padding: var(--space-sm);
+      }
+
+      .tap-tempo {
+        padding: var(--space-md);
+      }
+
+      .beat-dot {
+        width: 16px;
+        height: 16px;
+      }
+
+      .beat-dot.downbeat {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .tempo-display__bpm {
+        font-size: 2.75rem;
+      }
+
+      .play-button {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+        border-width: 3px;
+      }
+
+      .tempo-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 0.875rem;
+      }
+
+      .preset-btn {
+        padding: 3px 6px;
+        font-size: 0.6875rem;
+      }
+
+      .time-btn {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+      }
+
+      .beat-dot {
+        width: 14px;
+        height: 14px;
+      }
+
+      .beat-dot.downbeat {
+        width: 18px;
+        height: 18px;
+      }
+
+      .beat-indicator {
+        gap: var(--space-sm);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="amp-cabinet">
+      <div class="amp-panel">
+        <a href="index.html" class="amp-logo" style="text-decoration: none;">5-PILLAR AMP</a>
+        <div class="amp-controls">
+          <div class="amp-vu">
+            <div class="amp-vu__display">
+              <div class="amp-vu__needle" id="vu-needle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="amp-speaker">
+        <h1 class="amp-speaker__title">
+          <span class="led" id="led"></span>
+          Metronome
+        </h1>
+        <p class="amp-speaker__subtitle">Precision timing for practice</p>
+      </div>
+    </section>
+
+    <section class="pedalboard">
+      <nav class="nav-tools">
+        <a href="index.html" class="nav-tool">Home</a>
+        <a href="chords.html" class="nav-tool">Chords</a>
+        <a href="scales.html" class="nav-tool">Scales</a>
+        <a href="circle-of-fifths.html" class="nav-tool">Circle of 5ths</a>
+        <a href="metronome.html" class="nav-tool active">Metronome</a>
+        <a href="tuner.html" class="nav-tool">Tuner</a>
+        <a href="practice.html" class="nav-tool">Practice</a>
+      </nav>
+
+      <div class="metronome-container">
+        <div class="tempo-display">
+          <div class="tempo-display__bpm" id="bpm-display">120</div>
+          <div class="tempo-display__label">BPM</div>
+          <div class="tempo-display__marking" id="tempo-marking">Allegro</div>
+        </div>
+
+        <div class="tempo-slider">
+          <input type="range" id="tempo-slider" min="20" max="280" value="120">
+        </div>
+
+        <div class="tempo-buttons">
+          <button class="tempo-btn" id="btn-minus-10">-10</button>
+          <button class="tempo-btn" id="btn-minus-1">-1</button>
+          <button class="tempo-btn" id="btn-plus-1">+1</button>
+          <button class="tempo-btn" id="btn-plus-10">+10</button>
+        </div>
+
+        <div class="presets">
+          <button class="preset-btn" data-bpm="60">Largo</button>
+          <button class="preset-btn" data-bpm="80">Andante</button>
+          <button class="preset-btn" data-bpm="100">Moderato</button>
+          <button class="preset-btn" data-bpm="120">Allegro</button>
+          <button class="preset-btn" data-bpm="140">Vivace</button>
+          <button class="preset-btn" data-bpm="180">Presto</button>
+        </div>
+
+        <div class="beat-indicator" id="beat-indicator"></div>
+
+        <button class="play-button" id="play-btn">
+          <span id="play-icon">▶</span>
+        </button>
+
+        <div class="time-signature">
+          <button class="time-btn" data-beats="2">2/4</button>
+          <button class="time-btn" data-beats="3">3/4</button>
+          <button class="time-btn active" data-beats="4">4/4</button>
+          <button class="time-btn" data-beats="6">6/8</button>
+          <button class="time-btn" data-beats="5">5/4</button>
+          <button class="time-btn" data-beats="7">7/8</button>
+        </div>
+
+        <div class="settings-row" style="flex-direction: column; gap: var(--space-sm);">
+          <span class="settings-row__label">Subdivisions</span>
+          <div class="subdivision-selector">
+            <button class="subdiv-btn active" data-subdiv="1">
+              <span class="subdiv-btn__label">♩</span>
+              <span class="subdiv-btn__desc">Quarter</span>
+            </button>
+            <button class="subdiv-btn" data-subdiv="2">
+              <span class="subdiv-btn__label">♫</span>
+              <span class="subdiv-btn__desc">8th Notes</span>
+            </button>
+            <button class="subdiv-btn" data-subdiv="3">
+              <span class="subdiv-btn__label">♫³</span>
+              <span class="subdiv-btn__desc">Triplets</span>
+            </button>
+            <button class="subdiv-btn" data-subdiv="4">
+              <span class="subdiv-btn__label">♬</span>
+              <span class="subdiv-btn__desc">16th Notes</span>
+            </button>
+          </div>
+          <div class="subdiv-indicator" id="subdiv-indicator"></div>
+        </div>
+
+        <button class="tap-tempo" id="tap-tempo">
+          TAP TEMPO<br>
+          <small style="opacity: 0.7;">or press SPACEBAR</small>
+        </button>
+
+        <div class="settings-row">
+          <span class="settings-row__label">Accent Downbeat</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="accent-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-row__label">Volume</span>
+          <div class="volume-control">
+            <span>🔈</span>
+            <input type="range" id="volume-slider" min="0" max="100" value="80">
+            <span>🔊</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__text">5-Pillar Guitar Mastery System</p>
+    </footer>
+  </div>
+
+  <script>
+    let audioContext = null;
+    let isPlaying = false;
+    let bpm = 120;
+    let beatsPerMeasure = 4;
+    let currentBeat = 0;
+    let intervalId = null;
+    let volume = 0.8;
+    let accentDownbeat = true;
+    let tapTimes = [];
+    let subdivision = 1;
+    let currentSubdiv = 0;
+
+    const TEMPO_MARKINGS = [
+      { max: 40, name: 'Grave' },
+      { max: 60, name: 'Largo' },
+      { max: 70, name: 'Adagio' },
+      { max: 80, name: 'Andante' },
+      { max: 100, name: 'Moderato' },
+      { max: 120, name: 'Allegretto' },
+      { max: 140, name: 'Allegro' },
+      { max: 168, name: 'Vivace' },
+      { max: 200, name: 'Presto' },
+      { max: 280, name: 'Prestissimo' }
+    ];
+
+    function getTempoMarking(tempo) {
+      for (const marking of TEMPO_MARKINGS) {
+        if (tempo <= marking.max) return marking.name;
+      }
+      return 'Prestissimo';
+    }
+
+    function initAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+    }
+
+    function playClick(isDownbeat, isSubdivClick = false) {
+      if (!audioContext) return;
+      
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      
+      let freq, vol;
+      if (isSubdivClick) {
+        freq = 600;
+        vol = volume * 0.3;
+      } else if (isDownbeat && accentDownbeat) {
+        freq = 1000;
+        vol = volume;
+      } else {
+        freq = 800;
+        vol = volume * 0.6;
+      }
+      
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      
+      gain.gain.setValueAtTime(vol, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.05);
+      
+      osc.start(audioContext.currentTime);
+      osc.stop(audioContext.currentTime + 0.05);
+    }
+
+    function updateSubdivIndicator() {
+      const container = document.getElementById('subdiv-indicator');
+      container.innerHTML = '';
+      
+      if (subdivision <= 1) return;
+      
+      for (let i = 0; i < subdivision; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'subdiv-dot';
+        container.appendChild(dot);
+      }
+    }
+
+    function highlightSubdiv(index) {
+      const dots = document.querySelectorAll('.subdiv-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+      });
+    }
+
+    function updateBeatIndicator() {
+      const container = document.getElementById('beat-indicator');
+      container.innerHTML = '';
+      
+      for (let i = 0; i < beatsPerMeasure; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'beat-dot' + (i === 0 ? ' downbeat' : '');
+        container.appendChild(dot);
+      }
+    }
+
+    function highlightBeat(beat) {
+      const dots = document.querySelectorAll('.beat-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === beat);
+      });
+      
+      const vu = document.getElementById('vu-needle');
+      const rotation = beat === 0 ? 30 : 15 + Math.random() * 10;
+      vu.style.transform = `rotate(${rotation}deg)`;
+    }
+
+    function tick() {
+      const isMainBeat = currentSubdiv === 0;
+      const isDownbeat = currentBeat === 0 && isMainBeat;
+      
+      if (isMainBeat) {
+        playClick(isDownbeat, false);
+        highlightBeat(currentBeat);
+        
+        const led = document.getElementById('led');
+        led.style.boxShadow = isDownbeat 
+          ? '0 0 10px var(--pillar-mechanics), 0 0 20px var(--pillar-mechanics)'
+          : '0 0 8px var(--color-primary), 0 0 16px var(--color-primary)';
+        setTimeout(() => {
+          led.style.boxShadow = '0 0 5px var(--color-primary)';
+        }, 50);
+      } else {
+        playClick(false, true);
+      }
+      
+      if (subdivision > 1) {
+        highlightSubdiv(currentSubdiv);
+      }
+      
+      currentSubdiv++;
+      if (currentSubdiv >= subdivision) {
+        currentSubdiv = 0;
+        currentBeat = (currentBeat + 1) % beatsPerMeasure;
+      }
+    }
+
+    function start() {
+      initAudio();
+      isPlaying = true;
+      currentBeat = 0;
+      currentSubdiv = 0;
+      
+      document.getElementById('play-btn').classList.add('playing');
+      document.getElementById('play-icon').textContent = '⏸';
+      
+      const beatInterval = (60 / bpm) * 1000;
+      const interval = beatInterval / subdivision;
+      tick();
+      intervalId = setInterval(tick, interval);
+    }
+
+    function stop() {
+      isPlaying = false;
+      clearInterval(intervalId);
+      intervalId = null;
+      
+      document.getElementById('play-btn').classList.remove('playing');
+      document.getElementById('play-icon').textContent = '▶';
+      
+      document.querySelectorAll('.beat-dot').forEach(dot => {
+        dot.classList.remove('active');
+      });
+      
+      document.querySelectorAll('.subdiv-dot').forEach(dot => {
+        dot.classList.remove('active');
+      });
+      
+      document.getElementById('vu-needle').style.transform = 'rotate(0deg)';
+    }
+
+    function setBpm(newBpm) {
+      bpm = Math.max(20, Math.min(280, newBpm));
+      document.getElementById('bpm-display').textContent = bpm;
+      document.getElementById('tempo-slider').value = bpm;
+      document.getElementById('tempo-marking').textContent = getTempoMarking(bpm);
+      
+      if (isPlaying) {
+        stop();
+        start();
+      }
+      
+      localStorage.setItem('metronomeBpm', bpm);
+    }
+
+    function handleTap() {
+      const now = Date.now();
+      tapTimes.push(now);
+      
+      if (tapTimes.length > 1) {
+        const recentTaps = tapTimes.slice(-5);
+        const intervals = [];
+        
+        for (let i = 1; i < recentTaps.length; i++) {
+          intervals.push(recentTaps[i] - recentTaps[i - 1]);
+        }
+        
+        const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        const tappedBpm = Math.round(60000 / avgInterval);
+        
+        if (tappedBpm >= 20 && tappedBpm <= 280) {
+          setBpm(tappedBpm);
+        }
+      }
+      
+      if (tapTimes.length > 8) {
+        tapTimes = tapTimes.slice(-8);
+      }
+      
+      setTimeout(() => {
+        if (Date.now() - tapTimes[tapTimes.length - 1] > 2000) {
+          tapTimes = [];
+        }
+      }, 2000);
+    }
+
+    document.getElementById('play-btn').addEventListener('click', () => {
+      if (isPlaying) {
+        stop();
+      } else {
+        start();
+      }
+    });
+
+    document.getElementById('tempo-slider').addEventListener('input', (e) => {
+      setBpm(parseInt(e.target.value));
+    });
+
+    document.getElementById('btn-minus-10').addEventListener('click', () => setBpm(bpm - 10));
+    document.getElementById('btn-minus-1').addEventListener('click', () => setBpm(bpm - 1));
+    document.getElementById('btn-plus-1').addEventListener('click', () => setBpm(bpm + 1));
+    document.getElementById('btn-plus-10').addEventListener('click', () => setBpm(bpm + 10));
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setBpm(parseInt(btn.dataset.bpm));
+      });
+    });
+
+    document.querySelectorAll('.time-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        beatsPerMeasure = parseInt(btn.dataset.beats);
+        currentBeat = 0;
+        updateBeatIndicator();
+        
+        if (isPlaying) {
+          stop();
+          start();
+        }
+      });
+    });
+
+    document.getElementById('tap-tempo').addEventListener('click', handleTap);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.target.matches('input, textarea, button')) {
+        e.preventDefault();
+        handleTap();
+      }
+    });
+
+    document.getElementById('volume-slider').addEventListener('input', (e) => {
+      volume = parseInt(e.target.value) / 100;
+    });
+
+    document.getElementById('accent-toggle').addEventListener('change', (e) => {
+      accentDownbeat = e.target.checked;
+    });
+
+    const savedBpm = localStorage.getItem('metronomeBpm');
+    if (savedBpm) {
+      setBpm(parseInt(savedBpm));
+    }
+    
+    updateBeatIndicator();
+
+    document.querySelectorAll('.subdiv-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subdiv-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        subdivision = parseInt(btn.dataset.subdiv);
+        currentSubdiv = 0;
+        updateSubdivIndicator();
+        
+        if (isPlaying) {
+          stop();
+          start();
+        }
+      });
+    });
+
+    updateSubdivIndicator();
+  </script>
+</body>
+</html>

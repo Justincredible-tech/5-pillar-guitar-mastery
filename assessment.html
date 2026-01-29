@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Assessment | 5-Pillar Guitar Mastery</title>
+  <meta name="description" content="Take the 5-Pillar guitar skill assessment to discover your strengths and weaknesses.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="amp-cabinet">
+      <div class="amp-panel">
+        <a href="index.html" class="amp-logo" style="text-decoration: none;">5-PILLAR AMP</a>
+        
+        <div class="amp-controls">
+          <div class="amp-vu">
+            <div class="amp-vu__display">
+              <div class="amp-vu__needle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="amp-speaker">
+        <h1 class="amp-speaker__title">
+          <span class="led"></span>
+          Skill Assessment
+        </h1>
+        <p class="amp-speaker__subtitle">Answer honestly • Your first "No" determines your level</p>
+      </div>
+    </section>
+
+    <section class="pedalboard">
+      <nav class="nav-tools">
+        <a href="index.html" class="nav-tool">Home</a>
+        <a href="chords.html" class="nav-tool">Chords</a>
+        <a href="scales.html" class="nav-tool">Scales</a>
+        <a href="circle-of-fifths.html" class="nav-tool">Circle of 5ths</a>
+        <a href="metronome.html" class="nav-tool">Metronome</a>
+        <a href="tuner.html" class="nav-tool">Tuner</a>
+        <a href="practice.html" class="nav-tool">Practice</a>
+      </nav>
+
+      <div class="progress-bar">
+        <div class="progress-bar__fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <div id="assessment-container">
+        <div id="question-area"></div>
+        
+        <div id="pillar-select" class="fade-in">
+          <header class="pedalboard__header">
+            <h2 class="pedalboard__title">Select a Pillar to Assess</h2>
+          </header>
+          
+          <div class="pedals" id="pillar-pedals"></div>
+          
+          <div style="text-align: center; margin-top: var(--space-xl);">
+            <a href="dashboard.html" class="btn btn--primary" id="finish-btn" style="display: none;">View Results</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__text">5-Pillar Guitar Mastery System</p>
+    </footer>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/assessment-data.js"></script>
+  <script>
+    (function() {
+      let currentPillar = null;
+      let currentQuestionIndex = 0;
+      let assessedPillars = new Set();
+      
+      const pillars = ['mechanics', 'fretboard', 'theory', 'rhythm', 'ear'];
+      const pillarColors = {
+        mechanics: '#E8593F',
+        fretboard: '#F7A928', 
+        theory: '#4CAF50',
+        rhythm: '#2196F3',
+        ear: '#9C27B0'
+      };
+      
+      function init() {
+        Object.keys(app.scores).forEach(pillar => {
+          if (app.scores[pillar] > 0) {
+            assessedPillars.add(pillar);
+          }
+        });
+        
+        renderPillarSelect();
+        updateProgress();
+      }
+      
+      function renderPillarSelect() {
+        const container = document.getElementById('pillar-pedals');
+        container.innerHTML = '';
+        
+        pillars.forEach(pillar => {
+          const data = ASSESSMENT_DATA[pillar];
+          const isCompleted = assessedPillars.has(pillar);
+          const score = app.scores[pillar];
+          
+          const pedalHtml = `
+            <div class="pedal pedal--${pillar}" data-pillar="${pillar}" style="opacity: ${isCompleted ? '0.7' : '1'}">
+              <div class="pedal__plate">
+                <h3 class="pedal__name">${data.name}</h3>
+                <div class="pedal__level">${isCompleted ? `Level ${score}/5 ✓` : 'Not assessed'}</div>
+              </div>
+              <div class="pedal__controls">
+                <div class="pedal-knob">
+                  <div class="pedal-knob__dial"></div>
+                  <span class="pedal-knob__label">Level</span>
+                </div>
+                <div class="pedal-knob">
+                  <div class="pedal-knob__dial"></div>
+                  <span class="pedal-knob__label">Test</span>
+                </div>
+              </div>
+              <div class="pedal__switch"></div>
+              <div class="pedal__led"></div>
+            </div>
+          `;
+          container.innerHTML += pedalHtml;
+        });
+        
+        container.querySelectorAll('.pedal').forEach(pedal => {
+          pedal.addEventListener('click', () => {
+            const pillar = pedal.dataset.pillar;
+            startPillarAssessment(pillar);
+          });
+        });
+        
+        document.getElementById('pillar-select').classList.remove('hidden');
+        document.getElementById('question-area').innerHTML = '';
+        
+        if (assessedPillars.size === 5) {
+          document.getElementById('finish-btn').style.display = 'inline-flex';
+        }
+      }
+      
+      function startPillarAssessment(pillar) {
+        currentPillar = pillar;
+        currentQuestionIndex = 0;
+        document.getElementById('pillar-select').classList.add('hidden');
+        showQuestion();
+      }
+      
+      function showQuestion() {
+        const questions = ASSESSMENT_DATA[currentPillar].questions;
+        
+        if (currentQuestionIndex >= questions.length) {
+          app.setScore(currentPillar, 5);
+          assessedPillars.add(currentPillar);
+          updateProgress();
+          renderPillarSelect();
+          return;
+        }
+        
+        const question = questions[currentQuestionIndex];
+        const pillarData = ASSESSMENT_DATA[currentPillar];
+        
+        const html = `
+          <div class="question-card fade-in">
+            <span class="question-card__pillar question-card__pillar--${currentPillar}">
+              ${pillarData.name}
+            </span>
+            <div class="question-card__level">Level ${question.level} Check</div>
+            <p class="question-card__text">${question.text}</p>
+            ${question.followUp ? `<p class="question-card__text" style="font-size: 1rem; color: var(--color-on-surface-dim);">${question.followUp}</p>` : ''}
+            <div class="question-card__actions">
+              <button class="btn btn--yes" id="btn-yes">Yes, I can</button>
+              <button class="btn btn--no" id="btn-no">No, not yet</button>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: var(--space-md);">
+            <button class="btn btn--secondary" id="btn-back">← Back to Pillars</button>
+          </div>
+        `;
+        
+        document.getElementById('question-area').innerHTML = html;
+        
+        document.getElementById('btn-yes').addEventListener('click', () => {
+          currentQuestionIndex++;
+          showQuestion();
+        });
+        
+        document.getElementById('btn-no').addEventListener('click', () => {
+          const level = ASSESSMENT_DATA[currentPillar].questions[currentQuestionIndex].level - 1;
+          app.setScore(currentPillar, level);
+          assessedPillars.add(currentPillar);
+          updateProgress();
+          renderPillarSelect();
+        });
+        
+        document.getElementById('btn-back').addEventListener('click', () => {
+          renderPillarSelect();
+        });
+      }
+      
+      function updateProgress() {
+        const progress = (assessedPillars.size / 5) * 100;
+        document.getElementById('progress-fill').style.width = `${progress}%`;
+      }
+      
+      init();
+    })();
+  </script>
+</body>
+</html>

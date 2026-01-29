@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circle of Fifths | 5-Pillar Guitar Mastery</title>
+  <meta name="description" content="Interactive Circle of Fifths with key finder and chord relationships.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .circle-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xl);
+    }
+    
+    .circle-wrapper {
+      position: relative;
+      width: 340px;
+      height: 340px;
+    }
+    
+    @media (min-width: 500px) {
+      .circle-wrapper {
+        width: 400px;
+        height: 400px;
+      }
+    }
+    
+    .circle-svg {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .key-segment {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .key-segment:hover .segment-bg {
+      fill: rgba(247, 169, 40, 0.3);
+    }
+    
+    .key-segment.selected .segment-bg {
+      fill: rgba(247, 169, 40, 0.5);
+    }
+    
+    .segment-bg {
+      fill: transparent;
+      stroke: var(--color-outline);
+      stroke-width: 1;
+      transition: fill 0.2s;
+    }
+    
+    .key-label {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      fill: var(--color-on-surface);
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+    
+    .key-label-minor {
+      font-size: 11px;
+      fill: var(--color-on-surface-dim);
+    }
+    
+    .center-info {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      width: 120px;
+    }
+    
+    .center-info__key {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    
+    .center-info__type {
+      font-size: 0.875rem;
+      color: var(--color-on-surface-dim);
+    }
+    
+    .key-info {
+      background: var(--color-surface-container);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      width: 100%;
+      max-width: 500px;
+    }
+    
+    .key-info__header {
+      text-align: center;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .key-info__title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      color: var(--color-primary);
+      margin-bottom: var(--space-xs);
+    }
+    
+    .key-info__subtitle {
+      color: var(--color-on-surface-dim);
+      font-size: 0.875rem;
+    }
+    
+    .chord-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: center;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .chord-badge {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-width: 48px;
+      text-align: center;
+    }
+    
+    .chord-badge--I { background: var(--pillar-mechanics); color: #fff; }
+    .chord-badge--ii { background: var(--pillar-fretboard); color: #1a1a1a; }
+    .chord-badge--iii { background: var(--pillar-theory); color: #fff; }
+    .chord-badge--IV { background: var(--pillar-rhythm); color: #fff; }
+    .chord-badge--V { background: #9C27B0; color: #fff; }
+    .chord-badge--vi { background: #00BCD4; color: #1a1a1a; }
+    .chord-badge--vii { background: #607D8B; color: #fff; }
+    
+    .chord-degree {
+      font-size: 0.625rem;
+      display: block;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .scale-notes {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .scale-note {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-surface-elevated);
+      border: 2px solid var(--color-outline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--color-on-surface);
+    }
+    
+    .scale-note:first-child {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    
+    .related-keys {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    
+    .related-key {
+      background: var(--color-surface-elevated);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .related-key:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+    }
+    
+    .related-key__label {
+      font-size: 0.625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-on-surface-dim);
+      margin-bottom: var(--space-xs);
+    }
+    
+    .related-key__name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-on-surface);
+    }
+    
+    .mode-toggle {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .mode-btn {
+      padding: var(--space-sm) var(--space-lg);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    
+    .mode-btn:hover {
+      border-color: var(--color-primary);
+    }
+    
+    .mode-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+    
+    .instructions {
+      text-align: center;
+      color: var(--color-on-surface-dim);
+      font-size: 0.875rem;
+      margin-bottom: var(--space-lg);
+    }
+
+    .progression-player {
+      background: var(--color-surface-container);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-top: var(--space-xl);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .progression-player__title {
+      text-align: center;
+      color: var(--color-on-surface);
+      margin-bottom: var(--space-md);
+      font-size: 1rem;
+    }
+
+    .progression-player__title span {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .progression-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .prog-btn {
+      padding: var(--space-md);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      color: var(--color-on-surface);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .prog-btn:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+    }
+
+    .prog-btn.active {
+      border-color: var(--color-primary);
+      background: rgba(247, 169, 40, 0.15);
+    }
+
+    .prog-btn.playing {
+      animation: prog-pulse 0.5s ease-in-out infinite;
+    }
+
+    @keyframes prog-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(247, 169, 40, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(247, 169, 40, 0); }
+    }
+
+    .prog-name {
+      display: block;
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    .prog-chords {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--color-on-surface-dim);
+    }
+
+    .prog-genre {
+      display: block;
+      font-size: 0.625rem;
+      color: var(--pillar-theory);
+      margin-top: var(--space-xs);
+    }
+
+    .playback-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .play-prog-btn {
+      padding: var(--space-sm) var(--space-xl);
+      border: 2px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      background: var(--color-primary);
+      color: #1a1a1a;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .play-prog-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .play-prog-btn.playing {
+      background: var(--pillar-mechanics);
+      border-color: var(--pillar-mechanics);
+    }
+
+    .tempo-control {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .tempo-control__label {
+      font-size: 0.75rem;
+      color: var(--color-on-surface-dim);
+    }
+
+    .tempo-control__value {
+      font-weight: 600;
+      color: var(--color-primary);
+      min-width: 60px;
+    }
+
+    .tempo-control input {
+      width: 100px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--color-surface-elevated);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .tempo-control input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      cursor: pointer;
+    }
+
+    .current-chord-display {
+      text-align: center;
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--color-surface-elevated);
+      border-radius: var(--radius-md);
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+    }
+
+    .current-chord {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .chord-indicator {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .chord-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-outline);
+      transition: all 0.2s;
+    }
+
+    .chord-dot.active {
+      background: var(--color-primary);
+      transform: scale(1.3);
+    }
+
+    /* Circle of Fifths responsive styles */
+    @media (max-width: 600px) {
+      .circle-container {
+        gap: var(--space-lg);
+      }
+
+      .circle-wrapper {
+        width: 300px;
+        height: 300px;
+      }
+
+      .center-info__key {
+        font-size: 2rem;
+      }
+
+      .key-panel {
+        padding: var(--space-md);
+      }
+
+      .mode-btn {
+        padding: var(--space-xs) var(--space-md);
+        font-size: 0.875rem;
+      }
+
+      .chord-display {
+        gap: var(--space-sm);
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .chord-item {
+        padding: var(--space-sm);
+      }
+
+      .chord-item__name {
+        font-size: 1rem;
+      }
+
+      .key-label {
+        font-size: 12px;
+      }
+
+      .key-label-minor {
+        font-size: 9px;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .circle-wrapper {
+        width: 260px;
+        height: 260px;
+      }
+
+      .center-info__key {
+        font-size: 1.5rem;
+      }
+
+      .key-label {
+        font-size: 10px;
+      }
+
+      .key-label-minor {
+        font-size: 8px;
+      }
+
+      .mode-btn {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="amp-cabinet">
+      <div class="amp-panel">
+        <a href="index.html" class="amp-logo" style="text-decoration: none;">5-PILLAR AMP</a>
+        <div class="amp-controls">
+          <div class="amp-vu">
+            <div class="amp-vu__display">
+              <div class="amp-vu__needle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="amp-speaker">
+        <h1 class="amp-speaker__title">
+          <span class="led"></span>
+          Circle of Fifths
+        </h1>
+        <p class="amp-speaker__subtitle">Interactive key finder & chord relationships</p>
+      </div>
+    </section>
+
+    <section class="pedalboard">
+      <nav class="nav-tools">
+        <a href="index.html" class="nav-tool">Home</a>
+        <a href="chords.html" class="nav-tool">Chords</a>
+        <a href="scales.html" class="nav-tool">Scales</a>
+        <a href="circle-of-fifths.html" class="nav-tool active">Circle of 5ths</a>
+        <a href="metronome.html" class="nav-tool">Metronome</a>
+        <a href="tuner.html" class="nav-tool">Tuner</a>
+        <a href="practice.html" class="nav-tool">Practice</a>
+      </nav>
+
+      <p class="instructions">Click any key on the circle to explore its chords and relationships</p>
+
+      <div class="mode-toggle">
+        <button class="mode-btn active" data-mode="major">Major Keys</button>
+        <button class="mode-btn" data-mode="minor">Minor Keys</button>
+      </div>
+
+      <div class="circle-container">
+        <div class="circle-wrapper">
+          <svg class="circle-svg" id="circle-svg" viewBox="0 0 400 400"></svg>
+          <div class="center-info">
+            <div class="center-info__key" id="center-key">C</div>
+            <div class="center-info__type" id="center-type">Major</div>
+          </div>
+        </div>
+
+        <div class="key-info" id="key-info">
+          <div class="key-info__header">
+            <h2 class="key-info__title" id="info-title">C Major</h2>
+            <p class="key-info__subtitle">Diatonic Chords</p>
+          </div>
+          
+          <div class="chord-row" id="chord-row"></div>
+          
+          <h3 style="text-align: center; color: var(--color-on-surface); margin-bottom: var(--space-md); font-size: 0.875rem;">Scale Notes</h3>
+          <div class="scale-notes" id="scale-notes"></div>
+          
+          <div class="related-keys" id="related-keys"></div>
+        </div>
+
+        <!-- Progression Player Section -->
+        <div class="progression-player" id="progression-player">
+          <h3 class="progression-player__title">Play Chord Progressions in <span id="prog-key">C Major</span></h3>
+          
+          <div class="progression-buttons" id="progression-buttons">
+            <button class="prog-btn active" data-prog="pop">
+              <span class="prog-name">Pop/Rock</span>
+              <span class="prog-chords">I - V - vi - IV</span>
+              <span class="prog-genre">Most popular songs ever</span>
+            </button>
+            <button class="prog-btn" data-prog="classic">
+              <span class="prog-name">Classic</span>
+              <span class="prog-chords">I - IV - V - I</span>
+              <span class="prog-genre">Blues, folk, country</span>
+            </button>
+            <button class="prog-btn" data-prog="jazz">
+              <span class="prog-name">Jazz ii-V-I</span>
+              <span class="prog-chords">ii - V - I - I</span>
+              <span class="prog-genre">Jazz standards</span>
+            </button>
+            <button class="prog-btn" data-prog="sad">
+              <span class="prog-name">Sad</span>
+              <span class="prog-chords">vi - IV - I - V</span>
+              <span class="prog-genre">Emotional ballads</span>
+            </button>
+            <button class="prog-btn" data-prog="fifties">
+              <span class="prog-name">50s Doo-Wop</span>
+              <span class="prog-chords">I - vi - IV - V</span>
+              <span class="prog-genre">Oldies classics</span>
+            </button>
+            <button class="prog-btn" data-prog="andalusian">
+              <span class="prog-name">Andalusian</span>
+              <span class="prog-chords">vi - V - IV - III</span>
+              <span class="prog-genre">Flamenco, dramatic</span>
+            </button>
+          </div>
+
+          <div class="playback-controls">
+            <button class="play-prog-btn" id="play-prog-btn">
+              <span id="prog-play-icon">▶</span>
+              <span id="prog-play-text">Play</span>
+            </button>
+            
+            <div class="tempo-control">
+              <span class="tempo-control__label">Tempo:</span>
+              <input type="range" id="prog-tempo" min="40" max="180" value="80">
+              <span class="tempo-control__value" id="prog-tempo-display">80 BPM</span>
+            </div>
+          </div>
+
+          <div class="current-chord-display" id="current-chord-display">
+            <div class="chord-indicator" id="chord-indicator">
+              <div class="chord-dot"></div>
+              <div class="chord-dot"></div>
+              <div class="chord-dot"></div>
+              <div class="chord-dot"></div>
+            </div>
+            <div class="current-chord" id="current-chord">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__text">5-Pillar Guitar Mastery System</p>
+    </footer>
+  </div>
+
+  <script>
+    const MAJOR_KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#/Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F'];
+    const MINOR_KEYS = ['Am', 'Em', 'Bm', 'F#m', 'C#m', 'G#m', 'D#m/Ebm', 'Bbm', 'Fm', 'Cm', 'Gm', 'Dm'];
+    
+    const KEY_DATA = {
+      'C': { 
+        scale: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+        chords: ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'Bdim'],
+        relative: 'Am', parallel: 'Cm', dominant: 'G', subdominant: 'F'
+      },
+      'G': {
+        scale: ['G', 'A', 'B', 'C', 'D', 'E', 'F#'],
+        chords: ['G', 'Am', 'Bm', 'C', 'D', 'Em', 'F#dim'],
+        relative: 'Em', parallel: 'Gm', dominant: 'D', subdominant: 'C'
+      },
+      'D': {
+        scale: ['D', 'E', 'F#', 'G', 'A', 'B', 'C#'],
+        chords: ['D', 'Em', 'F#m', 'G', 'A', 'Bm', 'C#dim'],
+        relative: 'Bm', parallel: 'Dm', dominant: 'A', subdominant: 'G'
+      },
+      'A': {
+        scale: ['A', 'B', 'C#', 'D', 'E', 'F#', 'G#'],
+        chords: ['A', 'Bm', 'C#m', 'D', 'E', 'F#m', 'G#dim'],
+        relative: 'F#m', parallel: 'Am', dominant: 'E', subdominant: 'D'
+      },
+      'E': {
+        scale: ['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#'],
+        chords: ['E', 'F#m', 'G#m', 'A', 'B', 'C#m', 'D#dim'],
+        relative: 'C#m', parallel: 'Em', dominant: 'B', subdominant: 'A'
+      },
+      'B': {
+        scale: ['B', 'C#', 'D#', 'E', 'F#', 'G#', 'A#'],
+        chords: ['B', 'C#m', 'D#m', 'E', 'F#', 'G#m', 'A#dim'],
+        relative: 'G#m', parallel: 'Bm', dominant: 'F#', subdominant: 'E'
+      },
+      'F#/Gb': {
+        scale: ['F#', 'G#', 'A#', 'B', 'C#', 'D#', 'E#'],
+        chords: ['F#', 'G#m', 'A#m', 'B', 'C#', 'D#m', 'E#dim'],
+        relative: 'D#m', parallel: 'F#m', dominant: 'C#', subdominant: 'B'
+      },
+      'Db': {
+        scale: ['Db', 'Eb', 'F', 'Gb', 'Ab', 'Bb', 'C'],
+        chords: ['Db', 'Ebm', 'Fm', 'Gb', 'Ab', 'Bbm', 'Cdim'],
+        relative: 'Bbm', parallel: 'Dbm', dominant: 'Ab', subdominant: 'Gb'
+      },
+      'Ab': {
+        scale: ['Ab', 'Bb', 'C', 'Db', 'Eb', 'F', 'G'],
+        chords: ['Ab', 'Bbm', 'Cm', 'Db', 'Eb', 'Fm', 'Gdim'],
+        relative: 'Fm', parallel: 'Abm', dominant: 'Eb', subdominant: 'Db'
+      },
+      'Eb': {
+        scale: ['Eb', 'F', 'G', 'Ab', 'Bb', 'C', 'D'],
+        chords: ['Eb', 'Fm', 'Gm', 'Ab', 'Bb', 'Cm', 'Ddim'],
+        relative: 'Cm', parallel: 'Ebm', dominant: 'Bb', subdominant: 'Ab'
+      },
+      'Bb': {
+        scale: ['Bb', 'C', 'D', 'Eb', 'F', 'G', 'A'],
+        chords: ['Bb', 'Cm', 'Dm', 'Eb', 'F', 'Gm', 'Adim'],
+        relative: 'Gm', parallel: 'Bbm', dominant: 'F', subdominant: 'Eb'
+      },
+      'F': {
+        scale: ['F', 'G', 'A', 'Bb', 'C', 'D', 'E'],
+        chords: ['F', 'Gm', 'Am', 'Bb', 'C', 'Dm', 'Edim'],
+        relative: 'Dm', parallel: 'Fm', dominant: 'C', subdominant: 'Bb'
+      },
+      'Am': {
+        scale: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+        chords: ['Am', 'Bdim', 'C', 'Dm', 'Em', 'F', 'G'],
+        relative: 'C', parallel: 'A', dominant: 'Em', subdominant: 'Dm'
+      },
+      'Em': {
+        scale: ['E', 'F#', 'G', 'A', 'B', 'C', 'D'],
+        chords: ['Em', 'F#dim', 'G', 'Am', 'Bm', 'C', 'D'],
+        relative: 'G', parallel: 'E', dominant: 'Bm', subdominant: 'Am'
+      },
+      'Bm': {
+        scale: ['B', 'C#', 'D', 'E', 'F#', 'G', 'A'],
+        chords: ['Bm', 'C#dim', 'D', 'Em', 'F#m', 'G', 'A'],
+        relative: 'D', parallel: 'B', dominant: 'F#m', subdominant: 'Em'
+      },
+      'F#m': {
+        scale: ['F#', 'G#', 'A', 'B', 'C#', 'D', 'E'],
+        chords: ['F#m', 'G#dim', 'A', 'Bm', 'C#m', 'D', 'E'],
+        relative: 'A', parallel: 'F#', dominant: 'C#m', subdominant: 'Bm'
+      },
+      'C#m': {
+        scale: ['C#', 'D#', 'E', 'F#', 'G#', 'A', 'B'],
+        chords: ['C#m', 'D#dim', 'E', 'F#m', 'G#m', 'A', 'B'],
+        relative: 'E', parallel: 'C#', dominant: 'G#m', subdominant: 'F#m'
+      },
+      'G#m': {
+        scale: ['G#', 'A#', 'B', 'C#', 'D#', 'E', 'F#'],
+        chords: ['G#m', 'A#dim', 'B', 'C#m', 'D#m', 'E', 'F#'],
+        relative: 'B', parallel: 'G#', dominant: 'D#m', subdominant: 'C#m'
+      },
+      'D#m/Ebm': {
+        scale: ['Eb', 'F', 'Gb', 'Ab', 'Bb', 'Cb', 'Db'],
+        chords: ['Ebm', 'Fdim', 'Gb', 'Abm', 'Bbm', 'Cb', 'Db'],
+        relative: 'F#/Gb', parallel: 'Eb', dominant: 'Bbm', subdominant: 'Abm'
+      },
+      'Bbm': {
+        scale: ['Bb', 'C', 'Db', 'Eb', 'F', 'Gb', 'Ab'],
+        chords: ['Bbm', 'Cdim', 'Db', 'Ebm', 'Fm', 'Gb', 'Ab'],
+        relative: 'Db', parallel: 'Bb', dominant: 'Fm', subdominant: 'Ebm'
+      },
+      'Fm': {
+        scale: ['F', 'G', 'Ab', 'Bb', 'C', 'Db', 'Eb'],
+        chords: ['Fm', 'Gdim', 'Ab', 'Bbm', 'Cm', 'Db', 'Eb'],
+        relative: 'Ab', parallel: 'F', dominant: 'Cm', subdominant: 'Bbm'
+      },
+      'Cm': {
+        scale: ['C', 'D', 'Eb', 'F', 'G', 'Ab', 'Bb'],
+        chords: ['Cm', 'Ddim', 'Eb', 'Fm', 'Gm', 'Ab', 'Bb'],
+        relative: 'Eb', parallel: 'C', dominant: 'Gm', subdominant: 'Fm'
+      },
+      'Gm': {
+        scale: ['G', 'A', 'Bb', 'C', 'D', 'Eb', 'F'],
+        chords: ['Gm', 'Adim', 'Bb', 'Cm', 'Dm', 'Eb', 'F'],
+        relative: 'Bb', parallel: 'G', dominant: 'Dm', subdominant: 'Cm'
+      },
+      'Dm': {
+        scale: ['D', 'E', 'F', 'G', 'A', 'Bb', 'C'],
+        chords: ['Dm', 'Edim', 'F', 'Gm', 'Am', 'Bb', 'C'],
+        relative: 'F', parallel: 'D', dominant: 'Am', subdominant: 'Gm'
+      }
+    };
+
+    let currentMode = 'major';
+    let selectedKey = 'C';
+
+    function polarToCartesian(cx, cy, r, angle) {
+      const rad = (angle - 90) * Math.PI / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function describeArc(cx, cy, r, startAngle, endAngle) {
+      const start = polarToCartesian(cx, cy, r, endAngle);
+      const end = polarToCartesian(cx, cy, r, startAngle);
+      const largeArc = endAngle - startAngle <= 180 ? 0 : 1;
+      return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y}`;
+    }
+
+    function drawCircle() {
+      const svg = document.getElementById('circle-svg');
+      svg.innerHTML = '';
+      
+      const cx = 200, cy = 200;
+      const outerR = 180, innerR = 110, minorR = 145;
+      const keys = currentMode === 'major' ? MAJOR_KEYS : MINOR_KEYS;
+      const segmentAngle = 360 / 12;
+      
+      for (let i = 0; i < 12; i++) {
+        const startAngle = i * segmentAngle - segmentAngle / 2;
+        const endAngle = startAngle + segmentAngle;
+        const midAngle = startAngle + segmentAngle / 2;
+        
+        const key = keys[i];
+        const isSelected = key === selectedKey;
+        
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.classList.add('key-segment');
+        if (isSelected) g.classList.add('selected');
+        g.dataset.key = key;
+        
+        const outerStart = polarToCartesian(cx, cy, outerR, startAngle);
+        const outerEnd = polarToCartesian(cx, cy, outerR, endAngle);
+        const innerStart = polarToCartesian(cx, cy, innerR, startAngle);
+        const innerEnd = polarToCartesian(cx, cy, innerR, endAngle);
+        
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.classList.add('segment-bg');
+        path.setAttribute('d', `
+          M ${innerStart.x} ${innerStart.y}
+          L ${outerStart.x} ${outerStart.y}
+          A ${outerR} ${outerR} 0 0 1 ${outerEnd.x} ${outerEnd.y}
+          L ${innerEnd.x} ${innerEnd.y}
+          A ${innerR} ${innerR} 0 0 0 ${innerStart.x} ${innerStart.y}
+          Z
+        `);
+        g.appendChild(path);
+        
+        const labelPos = polarToCartesian(cx, cy, (outerR + minorR) / 2, midAngle);
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.classList.add('key-label');
+        label.setAttribute('x', labelPos.x);
+        label.setAttribute('y', labelPos.y);
+        label.textContent = key.split('/')[0];
+        g.appendChild(label);
+        
+        if (currentMode === 'major') {
+          const minorKey = MINOR_KEYS[i];
+          const minorPos = polarToCartesian(cx, cy, (minorR + innerR) / 2, midAngle);
+          const minorLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          minorLabel.classList.add('key-label', 'key-label-minor');
+          minorLabel.setAttribute('x', minorPos.x);
+          minorLabel.setAttribute('y', minorPos.y);
+          minorLabel.textContent = minorKey.split('/')[0];
+          g.appendChild(minorLabel);
+        }
+        
+        g.addEventListener('click', () => selectKey(key));
+        svg.appendChild(g);
+      }
+      
+      const innerCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      innerCircle.setAttribute('cx', cx);
+      innerCircle.setAttribute('cy', cy);
+      innerCircle.setAttribute('r', innerR);
+      innerCircle.setAttribute('fill', 'var(--color-surface)');
+      innerCircle.setAttribute('stroke', 'var(--color-outline)');
+      innerCircle.setAttribute('stroke-width', '2');
+      svg.appendChild(innerCircle);
+    }
+
+    function selectKey(key) {
+      selectedKey = key;
+      
+      document.getElementById('center-key').textContent = key.split('/')[0];
+      document.getElementById('center-type').textContent = key.includes('m') && !key.includes('maj') ? 'Minor' : 'Major';
+      
+      const data = KEY_DATA[key];
+      if (!data) {
+        console.warn('No data for key:', key);
+        return;
+      }
+      
+      document.getElementById('info-title').textContent = key.includes('m') && !key.includes('maj') 
+        ? `${key.split('/')[0]} Minor` 
+        : `${key.split('/')[0]} Major`;
+      
+      const degrees = key.includes('m') && !key.includes('maj')
+        ? ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII']
+        : ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+      
+      const degreeClasses = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii'];
+      
+      document.getElementById('chord-row').innerHTML = data.chords.map((chord, i) => `
+        <div class="chord-badge chord-badge--${degreeClasses[i]}">
+          <span class="chord-degree">${degrees[i]}</span>
+          ${chord}
+        </div>
+      `).join('');
+      
+      document.getElementById('scale-notes').innerHTML = data.scale.map(note => `
+        <div class="scale-note">${note}</div>
+      `).join('');
+      
+      document.getElementById('related-keys').innerHTML = `
+        <div class="related-key" data-key="${data.relative}">
+          <div class="related-key__label">Relative</div>
+          <div class="related-key__name">${data.relative}</div>
+        </div>
+        <div class="related-key" data-key="${data.dominant}">
+          <div class="related-key__label">Dominant (V)</div>
+          <div class="related-key__name">${data.dominant}</div>
+        </div>
+        <div class="related-key" data-key="${data.subdominant}">
+          <div class="related-key__label">Subdominant (IV)</div>
+          <div class="related-key__name">${data.subdominant}</div>
+        </div>
+      `;
+      
+      document.querySelectorAll('.related-key').forEach(el => {
+        el.addEventListener('click', () => {
+          const relKey = el.dataset.key;
+          if (KEY_DATA[relKey]) {
+            if (relKey.includes('m') && !relKey.includes('maj')) {
+              currentMode = 'minor';
+              document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+              document.querySelector('[data-mode="minor"]').classList.add('active');
+            } else {
+              currentMode = 'major';
+              document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+              document.querySelector('[data-mode="major"]').classList.add('active');
+            }
+            selectedKey = relKey;
+            drawCircle();
+            selectKey(relKey);
+          }
+        });
+      });
+      
+      drawCircle();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        
+        const keys = currentMode === 'major' ? MAJOR_KEYS : MINOR_KEYS;
+        selectedKey = keys[0];
+        
+        drawCircle();
+        selectKey(selectedKey);
+      });
+    });
+
+    drawCircle();
+    selectKey('C');
+
+    const PROGRESSIONS = {
+      pop: [0, 4, 5, 3],
+      classic: [0, 3, 4, 0],
+      jazz: [1, 4, 0, 0],
+      sad: [5, 3, 0, 4],
+      fifties: [0, 5, 3, 4],
+      andalusian: [5, 4, 3, 2]
+    };
+
+    const NOTE_FREQUENCIES = {
+      'C': 261.63, 'C#': 277.18, 'Db': 277.18,
+      'D': 293.66, 'D#': 311.13, 'Eb': 311.13,
+      'E': 329.63, 'E#': 349.23,
+      'F': 349.23, 'F#': 369.99, 'Gb': 369.99,
+      'G': 392.00, 'G#': 415.30, 'Ab': 415.30,
+      'A': 440.00, 'A#': 466.16, 'Bb': 466.16,
+      'B': 493.88, 'Cb': 493.88
+    };
+
+    let progAudioContext = null;
+    let isProgPlaying = false;
+    let progIntervalId = null;
+    let currentProgChordIndex = 0;
+    let selectedProgression = 'pop';
+    let progTempo = 80;
+
+    function initProgAudio() {
+      if (!progAudioContext) {
+        progAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (progAudioContext.state === 'suspended') {
+        progAudioContext.resume();
+      }
+    }
+
+    function getChordNotes(chordName) {
+      let root = chordName.replace(/m$|dim$/, '');
+      const isMinor = chordName.endsWith('m') && !chordName.endsWith('dim');
+      const isDim = chordName.endsWith('dim');
+      
+      const baseFreq = NOTE_FREQUENCIES[root] || 261.63;
+      
+      if (isDim) {
+        return [baseFreq, baseFreq * Math.pow(2, 3/12), baseFreq * Math.pow(2, 6/12)];
+      } else if (isMinor) {
+        return [baseFreq, baseFreq * Math.pow(2, 3/12), baseFreq * Math.pow(2, 7/12)];
+      } else {
+        return [baseFreq, baseFreq * Math.pow(2, 4/12), baseFreq * Math.pow(2, 7/12)];
+      }
+    }
+
+    function playChord(chordName, duration) {
+      if (!progAudioContext) return;
+      
+      const notes = getChordNotes(chordName);
+      const now = progAudioContext.currentTime;
+      
+      notes.forEach((freq, i) => {
+        const osc = progAudioContext.createOscillator();
+        const gain = progAudioContext.createGain();
+        
+        osc.connect(gain);
+        gain.connect(progAudioContext.destination);
+        
+        osc.frequency.value = freq;
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        
+        const vol = i === 0 ? 0.15 : 0.08;
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+        gain.gain.setValueAtTime(vol, now + duration - 0.1);
+        gain.gain.linearRampToValueAtTime(0, now + duration);
+        
+        osc.start(now);
+        osc.stop(now + duration);
+      });
+    }
+
+    function updateProgDisplay() {
+      const data = KEY_DATA[selectedKey];
+      if (!data) return;
+      
+      document.getElementById('prog-key').textContent = selectedKey.includes('m') && !selectedKey.includes('maj') 
+        ? `${selectedKey.split('/')[0]} Minor`
+        : `${selectedKey.split('/')[0]} Major`;
+      
+      const progIndices = PROGRESSIONS[selectedProgression];
+      const chords = progIndices.map(i => data.chords[i]);
+      
+      const dots = document.querySelectorAll('#chord-indicator .chord-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentProgChordIndex);
+      });
+      
+      const currentChord = isProgPlaying ? chords[currentProgChordIndex] : '--';
+      document.getElementById('current-chord').textContent = currentChord;
+    }
+
+    function progTick() {
+      const data = KEY_DATA[selectedKey];
+      if (!data) return;
+      
+      const progIndices = PROGRESSIONS[selectedProgression];
+      const chordName = data.chords[progIndices[currentProgChordIndex]];
+      
+      const beatDuration = 60 / progTempo;
+      playChord(chordName, beatDuration * 2 * 0.95);
+      
+      updateProgDisplay();
+      
+      currentProgChordIndex = (currentProgChordIndex + 1) % 4;
+    }
+
+    function startProgression() {
+      initProgAudio();
+      isProgPlaying = true;
+      currentProgChordIndex = 0;
+      
+      document.getElementById('play-prog-btn').classList.add('playing');
+      document.getElementById('prog-play-icon').textContent = '⏸';
+      document.getElementById('prog-play-text').textContent = 'Stop';
+      
+      document.querySelectorAll('.prog-btn').forEach(btn => {
+        if (btn.dataset.prog === selectedProgression) {
+          btn.classList.add('playing');
+        }
+      });
+      
+      const interval = (60 / progTempo) * 2 * 1000;
+      progTick();
+      progIntervalId = setInterval(progTick, interval);
+    }
+
+    function stopProgression() {
+      isProgPlaying = false;
+      clearInterval(progIntervalId);
+      progIntervalId = null;
+      currentProgChordIndex = 0;
+      
+      document.getElementById('play-prog-btn').classList.remove('playing');
+      document.getElementById('prog-play-icon').textContent = '▶';
+      document.getElementById('prog-play-text').textContent = 'Play';
+      document.getElementById('current-chord').textContent = '--';
+      
+      document.querySelectorAll('.prog-btn').forEach(btn => {
+        btn.classList.remove('playing');
+      });
+      
+      document.querySelectorAll('#chord-indicator .chord-dot').forEach(dot => {
+        dot.classList.remove('active');
+      });
+    }
+
+    document.getElementById('play-prog-btn').addEventListener('click', () => {
+      if (isProgPlaying) {
+        stopProgression();
+      } else {
+        startProgression();
+      }
+    });
+
+    document.querySelectorAll('.prog-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.prog-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedProgression = btn.dataset.prog;
+        
+        if (isProgPlaying) {
+          stopProgression();
+          startProgression();
+        }
+      });
+    });
+
+    document.getElementById('prog-tempo').addEventListener('input', (e) => {
+      progTempo = parseInt(e.target.value);
+      document.getElementById('prog-tempo-display').textContent = `${progTempo} BPM`;
+      
+      if (isProgPlaying) {
+        stopProgression();
+        startProgression();
+      }
+    });
+
+    const origSelectKey = selectKey;
+    selectKey = function(key) {
+      origSelectKey(key);
+      if (isProgPlaying) {
+        stopProgression();
+      }
+      updateProgDisplay();
+    };
+  </script>
+</body>
+</html>

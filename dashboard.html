@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | 5-Pillar Guitar Mastery</title>
+  <meta name="description" content="View your guitar skill profile and get personalized practice recommendations.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <section class="amp-cabinet">
+      <div class="amp-panel">
+        <a href="index.html" class="amp-logo" style="text-decoration: none;">5-PILLAR AMP</a>
+        
+        <div class="amp-controls">
+          <div class="amp-knobs">
+            <div class="amp-knob">
+              <div class="amp-knob__dial" id="knob-m" title="Mechanics"></div>
+              <span class="amp-knob__label">Mech</span>
+            </div>
+            <div class="amp-knob">
+              <div class="amp-knob__dial" id="knob-f" title="Fretboard"></div>
+              <span class="amp-knob__label">Fret</span>
+            </div>
+            <div class="amp-knob">
+              <div class="amp-knob__dial" id="knob-t" title="Theory"></div>
+              <span class="amp-knob__label">Theory</span>
+            </div>
+            <div class="amp-knob">
+              <div class="amp-knob__dial" id="knob-r" title="Rhythm"></div>
+              <span class="amp-knob__label">Rhythm</span>
+            </div>
+            <div class="amp-knob">
+              <div class="amp-knob__dial" id="knob-e" title="Ear"></div>
+              <span class="amp-knob__label">Ear</span>
+            </div>
+          </div>
+          
+          <div class="amp-vu">
+            <div class="amp-vu__display">
+              <div class="amp-vu__needle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="amp-speaker">
+        <h1 class="amp-speaker__title">
+          <span class="led"></span>
+          Your Skill Dashboard
+        </h1>
+        <p class="amp-speaker__subtitle">Profile analysis • Practice recommendations</p>
+      </div>
+    </section>
+
+    <section class="pedalboard">
+      <nav class="nav-tools">
+        <a href="index.html" class="nav-tool">Home</a>
+        <a href="chords.html" class="nav-tool">Chords</a>
+        <a href="scales.html" class="nav-tool">Scales</a>
+        <a href="circle-of-fifths.html" class="nav-tool">Circle of 5ths</a>
+        <a href="metronome.html" class="nav-tool">Metronome</a>
+        <a href="tuner.html" class="nav-tool">Tuner</a>
+        <a href="practice.html" class="nav-tool">Practice</a>
+      </nav>
+
+      <div id="no-data" class="hidden" style="text-align: center; padding: var(--space-2xl);">
+        <h2 style="color: var(--color-primary); margin-bottom: var(--space-md);">No Assessment Data</h2>
+        <p style="color: var(--color-on-surface-dim); margin-bottom: var(--space-xl);">Complete the assessment first to see your results.</p>
+        <a href="assessment.html" class="btn btn--primary">Take Assessment</a>
+      </div>
+
+      <div id="dashboard-content">
+        <div class="profile-badge" id="profile-badge">
+          <h2 class="profile-badge__title" id="profile-name">Loading...</h2>
+          <p class="profile-badge__subtitle" id="profile-subtitle">Your player archetype based on your skill distribution</p>
+        </div>
+
+        <div style="display: grid; gap: var(--space-xl); grid-template-columns: 1fr;">
+          <div class="card" style="display: flex; flex-direction: column; align-items: center;">
+            <h3 class="card__title" style="margin-bottom: var(--space-lg); text-align: center;">Skill Radar</h3>
+            <div class="radar-container">
+              <canvas id="radar-chart" width="300" height="300"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <header class="pedalboard__header" style="margin-top: var(--space-xl);">
+          <h2 class="pedalboard__title">Your Levels</h2>
+        </header>
+
+        <div class="pedals" id="level-pedals"></div>
+
+        <div id="practice-section" style="margin-top: var(--space-2xl);">
+          <header class="pedalboard__header">
+            <h2 class="pedalboard__title">Priority Practice Plan</h2>
+          </header>
+          
+          <div class="card" style="margin-bottom: var(--space-lg);" id="focus-card">
+            <p style="color: var(--color-on-surface-dim); margin-bottom: var(--space-sm);">Your lowest pillar (highest priority):</p>
+            <h3 class="card__title" id="focus-pillar" style="font-size: 1.5rem;">Loading...</h3>
+          </div>
+
+          <div id="drills-container"></div>
+        </div>
+
+        <div class="btn-group" style="margin-top: var(--space-xl);">
+          <a href="practice.html" class="btn btn--primary" id="practice-btn">Go to Practice Plan</a>
+          <a href="assessment.html" class="btn btn--secondary">Retake Assessment</a>
+          <button class="btn btn--secondary" id="reset-btn">Reset All Data</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__text">5-Pillar Guitar Mastery System</p>
+    </footer>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/assessment-data.js"></script>
+  <script src="js/curriculum-data.js"></script>
+  <script src="js/practice-library.js"></script>
+  <script>
+    (function() {
+      const pillars = ['mechanics', 'fretboard', 'theory', 'rhythm', 'ear'];
+      const pillarNames = {
+        mechanics: 'Mechanics',
+        fretboard: 'Fretboard',
+        theory: 'Theory',
+        rhythm: 'Rhythm',
+        ear: 'Ear'
+      };
+      
+      function init() {
+        if (!app.hasCompletedAssessment()) {
+          document.getElementById('dashboard-content').classList.add('hidden');
+          document.getElementById('no-data').classList.remove('hidden');
+          return;
+        }
+        
+        document.getElementById('profile-name').textContent = app.getProfileName();
+        
+        drawRadarChart('radar-chart', app.scores);
+        
+        renderLevelPedals();
+        
+        renderPracticePlan();
+        
+        updateKnobRotations();
+        
+        updatePracticeButton();
+        
+        document.getElementById('reset-btn').addEventListener('click', () => {
+          if (confirm('Are you sure you want to reset all your assessment data?')) {
+            app.resetScores();
+            window.location.reload();
+          }
+        });
+      }
+      
+      function updatePracticeButton() {
+        const lowestPillar = app.getLowestPillar();
+        const lowestScore = app.scores[lowestPillar];
+        const practiceBtn = document.getElementById('practice-btn');
+        if (practiceBtn) {
+          practiceBtn.href = `practice.html?pillar=${lowestPillar}&level=${lowestScore}`;
+        }
+      }
+      
+      function renderLevelPedals() {
+        const container = document.getElementById('level-pedals');
+        container.innerHTML = '';
+        
+        pillars.forEach(pillar => {
+          const score = app.scores[pillar];
+          const html = `
+            <div class="pedal pedal--${pillar}">
+              <div class="pedal__plate">
+                <h3 class="pedal__name">${pillarNames[pillar]}</h3>
+                <div class="pedal__level">Level ${score}/5</div>
+              </div>
+              <div class="pedal__controls">
+                <div class="pedal-knob">
+                  <div class="pedal-knob__dial" style="transform: rotate(${(score / 5) * 270 - 135}deg);"></div>
+                  <span class="pedal-knob__label">Level</span>
+                </div>
+                <div class="pedal-knob">
+                  <div class="pedal-knob__dial" style="transform: rotate(${(score / 5) * 270 - 135}deg);"></div>
+                  <span class="pedal-knob__label">Skill</span>
+                </div>
+              </div>
+              <div class="pedal__switch"></div>
+              <div class="pedal__led"></div>
+            </div>
+          `;
+          container.innerHTML += html;
+        });
+      }
+      
+      function renderPracticePlan() {
+        const lowestPillar = app.getLowestPillar();
+        const lowestScore = app.scores[lowestPillar];
+        
+        document.getElementById('focus-pillar').textContent = 
+          `${pillarNames[lowestPillar]} (Level ${lowestScore})`;
+        document.getElementById('focus-pillar').style.color = 
+          getComputedStyle(document.documentElement).getPropertyValue(`--pillar-${lowestPillar}`);
+        
+        const container = document.getElementById('drills-container');
+        container.innerHTML = '';
+        
+        if (lowestScore >= 5) {
+          container.innerHTML = `
+            <div class="card">
+              <h3 class="card__title">Congratulations!</h3>
+              <p class="card__text">You've mastered all pillars! Keep practicing to maintain your skills.</p>
+            </div>
+          `;
+          return;
+        }
+        
+        const curriculum = CURRICULUM_DATA[lowestPillar];
+        const nextLevel = lowestScore + 1;
+        const bridgeData = curriculum[nextLevel] || curriculum[Object.keys(curriculum).pop()];
+        
+        if (bridgeData) {
+          const headerHtml = `
+            <div class="card" style="margin-bottom: var(--space-lg);">
+              <h3 class="card__title">${bridgeData.title}</h3>
+              <p class="card__text">Complete these drills to advance to the next level.</p>
+            </div>
+          `;
+          container.innerHTML += headerHtml;
+          
+          bridgeData.drills.forEach(drill => {
+            const drillHtml = `
+              <div class="drill-card">
+                <h4 class="drill-card__title">${drill.name}</h4>
+                <p class="drill-card__desc">${drill.description}</p>
+                ${drill.tab ? `<pre class="drill-card__tab">${drill.tab}</pre>` : ''}
+              </div>
+            `;
+            container.innerHTML += drillHtml;
+          });
+        }
+        
+        const otherPillars = pillars
+          .filter(p => p !== lowestPillar && app.scores[p] < 5)
+          .sort((a, b) => app.scores[a] - app.scores[b])
+          .slice(0, 2);
+        
+        if (otherPillars.length > 0) {
+          container.innerHTML += `
+            <div class="card" style="margin-top: var(--space-xl);">
+              <h3 class="card__title">Also Consider</h3>
+              <p class="card__text">
+                After focusing on ${pillarNames[lowestPillar]}, you might want to work on: 
+                ${otherPillars.map(p => `<strong style="color: var(--pillar-${p})">${pillarNames[p]} (Level ${app.scores[p]})</strong>`).join(' and ')}.
+              </p>
+            </div>
+          `;
+        }
+      }
+      
+      function updateKnobRotations() {
+        const knobMap = {
+          'm': 'mechanics',
+          'f': 'fretboard',
+          't': 'theory',
+          'r': 'rhythm',
+          'e': 'ear'
+        };
+        
+        Object.entries(knobMap).forEach(([key, pillar]) => {
+          const knob = document.getElementById(`knob-${key}`);
+          if (knob) {
+            const rotation = (app.scores[pillar] / 5) * 270 - 135;
+            knob.style.transform = `rotate(${rotation}deg)`;
+          }
+        });
+      }
+      
+      init();
+    })();
+  </script>
+</body>
+</html>

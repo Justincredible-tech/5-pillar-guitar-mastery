@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Plan | 5-Pillar Guitar Mastery</title>
+  <meta name="description" content="Your personalized, trackable practice plan for guitar improvement.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .pillar-tabs {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-xl);
+      justify-content: center;
+    }
+    
+    .pillar-tab {
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s var(--ease-out);
+    }
+    
+    .pillar-tab:hover {
+      background: var(--color-surface-elevated);
+    }
+    
+    .pillar-tab.active {
+      border-color: var(--tab-color, var(--color-primary));
+      background: var(--tab-color, var(--color-primary));
+      color: #fff;
+    }
+    
+    .pillar-tab--mechanics { --tab-color: var(--pillar-mechanics); }
+    .pillar-tab--fretboard { --tab-color: var(--pillar-fretboard); }
+    .pillar-tab--theory { --tab-color: var(--pillar-theory); }
+    .pillar-tab--rhythm { --tab-color: var(--pillar-rhythm); }
+    .pillar-tab--ear { --tab-color: var(--pillar-ear); }
+    
+    .level-selector {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      margin-bottom: var(--space-xl);
+      flex-wrap: wrap;
+    }
+    
+    .level-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--color-outline);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-out);
+      position: relative;
+    }
+    
+    .level-btn:hover {
+      background: var(--color-surface-elevated);
+      transform: scale(1.1);
+    }
+    
+    .level-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+    
+    .level-btn.completed::after {
+      content: '✓';
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
+      background: #4CAF50;
+      border-radius: 50%;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    
+    .level-btn.current {
+      box-shadow: 0 0 0 3px var(--color-primary), 0 0 20px var(--color-primary);
+    }
+    
+    .practice-header {
+      text-align: center;
+      margin-bottom: var(--space-xl);
+      padding: var(--space-lg);
+      background: var(--color-surface-container);
+      border-radius: var(--radius-md);
+    }
+    
+    .practice-header__title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      color: var(--color-primary);
+      margin-bottom: var(--space-xs);
+    }
+    
+    .practice-header__subtitle {
+      color: var(--color-on-surface-dim);
+      font-size: 0.875rem;
+    }
+    
+    .progress-ring {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    
+    .progress-ring__circle {
+      width: 80px;
+      height: 80px;
+      position: relative;
+    }
+    
+    .progress-ring__circle svg {
+      transform: rotate(-90deg);
+    }
+    
+    .progress-ring__bg {
+      fill: none;
+      stroke: var(--color-surface-container);
+      stroke-width: 8;
+    }
+    
+    .progress-ring__fill {
+      fill: none;
+      stroke: var(--color-primary);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s var(--ease-out);
+    }
+    
+    .progress-ring__text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-on-surface);
+    }
+    
+    .progress-ring__label {
+      color: var(--color-on-surface-dim);
+      font-size: 0.875rem;
+    }
+    
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    
+    .exercise-card {
+      background: var(--color-surface-elevated);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: all 0.2s var(--ease-out);
+    }
+    
+    .exercise-card.completed {
+      border-color: #4CAF50;
+      opacity: 0.8;
+    }
+    
+    .exercise-card__header {
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      cursor: pointer;
+    }
+    
+    .exercise-card__header:hover {
+      background: rgba(255,255,255,0.03);
+    }
+    
+    .exercise-card__checkbox {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--color-outline);
+      background: var(--color-surface-container);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s var(--ease-out);
+      flex-shrink: 0;
+    }
+    
+    .exercise-card__checkbox:hover {
+      border-color: var(--color-primary);
+      background: rgba(247, 169, 40, 0.1);
+    }
+    
+    .exercise-card__checkbox.checked {
+      background: #4CAF50;
+      border-color: #4CAF50;
+    }
+    
+    .exercise-card__checkbox.checked::after {
+      content: '✓';
+      color: #fff;
+      font-weight: 600;
+    }
+    
+    .exercise-card__info {
+      flex: 1;
+    }
+    
+    .exercise-card__name {
+      font-weight: 600;
+      color: var(--color-on-surface);
+      margin-bottom: 2px;
+    }
+    
+    .exercise-card__meta {
+      font-size: 0.75rem;
+      color: var(--color-on-surface-dim);
+    }
+    
+    .exercise-card__toggle {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: none;
+      color: var(--color-on-surface-dim);
+      cursor: pointer;
+      font-size: 1.25rem;
+      transition: transform 0.2s;
+    }
+    
+    .exercise-card.expanded .exercise-card__toggle {
+      transform: rotate(180deg);
+    }
+    
+    .exercise-card__body {
+      display: none;
+      padding: 0 var(--space-md) var(--space-md);
+      border-top: 1px solid var(--color-outline);
+    }
+    
+    .exercise-card.expanded .exercise-card__body {
+      display: block;
+    }
+    
+    .exercise-card__description {
+      color: var(--color-on-surface);
+      margin-bottom: var(--space-md);
+      line-height: 1.6;
+    }
+    
+    .exercise-card__instructions {
+      background: var(--color-surface-container);
+      border-radius: var(--radius-sm);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    
+    .exercise-card__instructions h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-on-surface-dim);
+      margin-bottom: var(--space-sm);
+    }
+    
+    .exercise-card__instructions ol {
+      margin-left: var(--space-md);
+      color: var(--color-on-surface);
+    }
+    
+    .exercise-card__instructions li {
+      margin-bottom: var(--space-xs);
+    }
+    
+    .exercise-card__tab {
+      background: #1a1a1a;
+      border-radius: var(--radius-sm);
+      padding: var(--space-md);
+      font-family: 'Courier New', monospace;
+      font-size: 0.8125rem;
+      color: #66FF66;
+      white-space: pre;
+      overflow-x: auto;
+      margin-bottom: var(--space-md);
+    }
+    
+    .exercise-card__tip {
+      background: rgba(247, 169, 40, 0.1);
+      border-left: 3px solid var(--color-primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.875rem;
+    }
+    
+    .exercise-card__tip strong {
+      color: var(--color-primary);
+    }
+    
+    .all-complete {
+      text-align: center;
+      padding: var(--space-2xl);
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(247, 169, 40, 0.1));
+      border-radius: var(--radius-lg);
+      border: 2px solid #4CAF50;
+    }
+    
+    .all-complete h3 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      color: #4CAF50;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .all-complete p {
+      color: var(--color-on-surface-dim);
+      margin-bottom: var(--space-lg);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="amp-cabinet">
+      <div class="amp-panel">
+        <a href="index.html" class="amp-logo" style="text-decoration: none;">5-PILLAR AMP</a>
+        <div class="amp-controls">
+          <div class="amp-vu">
+            <div class="amp-vu__display">
+              <div class="amp-vu__needle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="amp-speaker">
+        <h1 class="amp-speaker__title">
+          <span class="led"></span>
+          Practice Plan
+        </h1>
+        <p class="amp-speaker__subtitle">Track your progress • Master each level</p>
+      </div>
+    </section>
+
+    <section class="pedalboard">
+      <nav class="nav-tools">
+        <a href="index.html" class="nav-tool">Home</a>
+        <a href="chords.html" class="nav-tool">Chords</a>
+        <a href="scales.html" class="nav-tool">Scales</a>
+        <a href="circle-of-fifths.html" class="nav-tool">Circle of 5ths</a>
+        <a href="metronome.html" class="nav-tool">Metronome</a>
+        <a href="tuner.html" class="nav-tool">Tuner</a>
+        <a href="practice.html" class="nav-tool active">Practice</a>
+      </nav>
+
+      <div class="pillar-tabs" id="pillar-tabs"></div>
+      
+      <div class="level-selector" id="level-selector"></div>
+      
+      <div class="practice-header" id="practice-header">
+        <h2 class="practice-header__title" id="header-title">Select a Pillar</h2>
+        <p class="practice-header__subtitle" id="header-subtitle">Choose a pillar and level to see exercises</p>
+      </div>
+      
+      <div class="progress-ring" id="progress-ring" style="display: none;">
+        <div class="progress-ring__circle">
+          <svg width="80" height="80">
+            <circle class="progress-ring__bg" cx="40" cy="40" r="34"></circle>
+            <circle class="progress-ring__fill" id="progress-circle" cx="40" cy="40" r="34" 
+                    stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
+          </svg>
+          <span class="progress-ring__text" id="progress-text">0%</span>
+        </div>
+        <span class="progress-ring__label">Exercises Completed</span>
+      </div>
+      
+      <div class="exercise-list" id="exercise-list"></div>
+      
+      <div style="text-align: center; margin-top: var(--space-xl);">
+        <a href="dashboard.html" class="btn btn--secondary">← Back to Dashboard</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__text">5-Pillar Guitar Mastery System</p>
+    </footer>
+  </div>
+
+  <script src="js/fretboard.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/practice-library.js"></script>
+  <script>
+    (function() {
+      const pillars = ['mechanics', 'fretboard', 'theory', 'rhythm', 'ear'];
+      const pillarNames = {
+        mechanics: 'Mechanics',
+        fretboard: 'Fretboard',
+        theory: 'Theory',
+        rhythm: 'Rhythm',
+        ear: 'Ear'
+      };
+      
+      let currentPillar = null;
+      let currentLevel = null;
+      let practiceProgress = loadProgress();
+      
+      function loadProgress() {
+        const saved = localStorage.getItem('practiceProgress');
+        return saved ? JSON.parse(saved) : {};
+      }
+      
+      function saveProgress() {
+        localStorage.setItem('practiceProgress', JSON.stringify(practiceProgress));
+      }
+      
+      function isExerciseComplete(exerciseId) {
+        return practiceProgress[exerciseId] === true;
+      }
+      
+      function toggleExercise(exerciseId) {
+        practiceProgress[exerciseId] = !practiceProgress[exerciseId];
+        saveProgress();
+        renderExercises();
+        updateProgressRing();
+      }
+      
+      function getLevelProgress(pillar, level) {
+        const exercises = PRACTICE_LIBRARY[pillar]?.[level]?.exercises || [];
+        if (exercises.length === 0) return 0;
+        const completed = exercises.filter(ex => isExerciseComplete(ex.id)).length;
+        return Math.round((completed / exercises.length) * 100);
+      }
+      
+      function init() {
+        renderPillarTabs();
+        
+        const params = new URLSearchParams(window.location.search);
+        const pillarParam = params.get('pillar');
+        const levelParam = params.get('level');
+        
+        if (pillarParam && pillars.includes(pillarParam)) {
+          currentPillar = pillarParam;
+          currentLevel = levelParam ? parseInt(levelParam) : app.scores[pillarParam] || 0;
+          renderLevelSelector();
+          renderExercises();
+        }
+      }
+      
+      function renderPillarTabs() {
+        const container = document.getElementById('pillar-tabs');
+        container.innerHTML = pillars.map(pillar => `
+          <button class="pillar-tab pillar-tab--${pillar} ${currentPillar === pillar ? 'active' : ''}" 
+                  data-pillar="${pillar}">
+            ${pillarNames[pillar]}
+            <span style="opacity: 0.7; font-size: 0.75rem;">(L${app.scores[pillar]})</span>
+          </button>
+        `).join('');
+        
+        container.querySelectorAll('.pillar-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            currentPillar = tab.dataset.pillar;
+            currentLevel = app.scores[currentPillar] || 0;
+            renderPillarTabs();
+            renderLevelSelector();
+            renderExercises();
+            updateURL();
+          });
+        });
+      }
+      
+      function renderLevelSelector() {
+        const container = document.getElementById('level-selector');
+        if (!currentPillar) {
+          container.innerHTML = '';
+          return;
+        }
+        
+        const userLevel = app.scores[currentPillar] || 0;
+        
+        container.innerHTML = [0, 1, 2, 3, 4].map(level => {
+          const progress = getLevelProgress(currentPillar, level);
+          const isComplete = progress === 100;
+          const isCurrent = level === userLevel;
+          const isActive = level === currentLevel;
+          
+          return `
+            <button class="level-btn ${isActive ? 'active' : ''} ${isComplete ? 'completed' : ''} ${isCurrent ? 'current' : ''}" 
+                    data-level="${level}" title="Level ${level}${isCurrent ? ' (Your current level)' : ''}">
+              ${level}
+            </button>
+          `;
+        }).join('');
+        
+        container.querySelectorAll('.level-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentLevel = parseInt(btn.dataset.level);
+            renderLevelSelector();
+            renderExercises();
+            updateURL();
+          });
+        });
+      }
+      
+      function renderExercises() {
+        const container = document.getElementById('exercise-list');
+        const header = document.getElementById('practice-header');
+        const progressRing = document.getElementById('progress-ring');
+        
+        if (!currentPillar || currentLevel === null) {
+          container.innerHTML = '<p style="text-align: center; color: var(--color-on-surface-dim);">Select a pillar and level above to see exercises.</p>';
+          progressRing.style.display = 'none';
+          return;
+        }
+        
+        const levelData = PRACTICE_LIBRARY[currentPillar]?.[currentLevel];
+        
+        if (!levelData) {
+          container.innerHTML = `
+            <div class="card" style="text-align: center;">
+              <h3 class="card__title">Level ${currentLevel} Complete!</h3>
+              <p class="card__text">You've mastered this level. Keep practicing to maintain your skills, or work on the next level.</p>
+            </div>
+          `;
+          progressRing.style.display = 'none';
+          return;
+        }
+        
+        document.getElementById('header-title').textContent = levelData.title;
+        document.getElementById('header-subtitle').textContent = levelData.description;
+        document.getElementById('header-title').style.color = `var(--pillar-${currentPillar})`;
+        
+        progressRing.style.display = 'flex';
+        updateProgressRing();
+        
+        const allComplete = levelData.exercises.every(ex => isExerciseComplete(ex.id));
+        
+        if (allComplete) {
+          container.innerHTML = `
+            <div class="all-complete">
+              <h3>🎸 Level Complete!</h3>
+              <p>You've completed all exercises for this level. Ready for the next challenge?</p>
+              ${currentLevel < 4 ? `<button class="btn btn--primary" id="next-level-btn">Go to Level ${currentLevel + 1}</button>` : '<p><strong>You\'ve reached the highest level!</strong></p>'}
+            </div>
+          ` + renderExerciseCards(levelData.exercises);
+          
+          const nextBtn = document.getElementById('next-level-btn');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+              currentLevel++;
+              renderLevelSelector();
+              renderExercises();
+              updateURL();
+            });
+          }
+        } else {
+          container.innerHTML = renderExerciseCards(levelData.exercises);
+        }
+
+        // Initialize Fretboard Visualizers
+        levelData.exercises.forEach(ex => {
+          if (ex.tab) {
+            const fbContainer = document.getElementById(`fretboard-${ex.id}`);
+            if (fbContainer) {
+              // Defer slightly to ensure layout is ready or just init
+              new FretboardVisualizer(`fretboard-${ex.id}`, ex.tab);
+            }
+          }
+        });
+        
+        container.querySelectorAll('.exercise-card__header').forEach(header => {
+          header.addEventListener('click', (e) => {
+            if (e.target.closest('.exercise-card__checkbox')) return;
+            const card = header.closest('.exercise-card');
+            card.classList.toggle('expanded');
+            
+            if (card.classList.contains('expanded')) {
+              const fbWrapper = card.querySelector('.fretboard-container');
+              if (fbWrapper && fbWrapper.fretboard) {
+                fbWrapper.fretboard.resizeCanvas();
+                fbWrapper.fretboard.render();
+              }
+            }
+          });
+        });
+        
+        container.querySelectorAll('.exercise-card__checkbox').forEach(checkbox => {
+          checkbox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const exerciseId = checkbox.dataset.id;
+            toggleExercise(exerciseId);
+          });
+        });
+      }
+      
+      function renderExerciseCards(exercises) {
+        return exercises.map(ex => {
+          const isComplete = isExerciseComplete(ex.id);
+          return `
+            <div class="exercise-card ${isComplete ? 'completed' : ''}">
+              <div class="exercise-card__header">
+                <div class="exercise-card__checkbox ${isComplete ? 'checked' : ''}" data-id="${ex.id}"></div>
+                <div class="exercise-card__info">
+                  <div class="exercise-card__name">${ex.name}</div>
+                  <div class="exercise-card__meta">${ex.duration} • ${isComplete ? 'Completed ✓' : 'Not started'}</div>
+                </div>
+                <button class="exercise-card__toggle">▼</button>
+              </div>
+              <div class="exercise-card__body">
+                <p class="exercise-card__description">${ex.description}</p>
+                ${ex.instructions ? `
+                  <div class="exercise-card__instructions">
+                    <h4>Instructions</h4>
+                    <ol>
+                      ${ex.instructions.map(i => `<li>${i}</li>`).join('')}
+                    </ol>
+                  </div>
+                ` : ''}
+                ${ex.tab ? `<div id="fretboard-${ex.id}" class="fretboard-wrapper"></div>` : ''}
+                ${ex.tip ? `
+                  <div class="exercise-card__tip">
+                    <strong>Pro Tip:</strong> ${ex.tip}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      function updateProgressRing() {
+        const levelData = PRACTICE_LIBRARY[currentPillar]?.[currentLevel];
+        if (!levelData) return;
+        
+        const exercises = levelData.exercises;
+        const completed = exercises.filter(ex => isExerciseComplete(ex.id)).length;
+        const percentage = Math.round((completed / exercises.length) * 100);
+        
+        const circle = document.getElementById('progress-circle');
+        const circumference = 213.6;
+        const offset = circumference - (percentage / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+        
+        document.getElementById('progress-text').textContent = `${percentage}%`;
+      }
+      
+      function updateURL() {
+        const url = new URL(window.location);
+        url.searchParams.set('pillar', currentPillar);
+        url.searchParams.set('level', currentLevel);
+        window.history.replaceState({}, '', url);
+      }
+      
+      init();
+    })();
+  </script>
+</body>
+</html>

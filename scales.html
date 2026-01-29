@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scale Library | 5-Pillar Guitar Mastery</title>
+  <meta name="description" content="Visual scale diagrams for guitar with fretboard positions.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .scale-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      justify-content: center;
+      margin-bottom: var(--space-xl);
+    }
+    
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    
+    .control-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-on-surface-dim);
+    }
+    
+    .control-buttons {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .control-btn {
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      min-width: 44px;
+    }
+    
+    .control-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-surface-elevated);
+    }
+    
+    .control-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+    
+    .fretboard-container {
+      background: var(--color-surface-container);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      overflow-x: auto;
+      margin-bottom: var(--space-xl);
+    }
+    
+    .fretboard {
+      min-width: 800px;
+      height: 200px;
+      position: relative;
+    }
+    
+    .fretboard-svg {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .scale-info {
+      background: var(--color-surface-container);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-xl);
+    }
+    
+    .scale-info__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    
+    .scale-info__title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      color: var(--color-primary);
+    }
+    
+    .scale-info__formula {
+      font-family: 'Courier New', monospace;
+      background: var(--color-surface-elevated);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-sm);
+      color: var(--color-on-surface);
+      font-size: 0.875rem;
+    }
+    
+    .scale-notes {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .scale-note {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1rem;
+      background: var(--color-surface-elevated);
+      border: 2px solid var(--color-outline);
+      color: var(--color-on-surface);
+    }
+    
+    .scale-note.root {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+    
+    .scale-note.third {
+      background: var(--pillar-theory);
+      border-color: var(--pillar-theory);
+      color: #fff;
+    }
+    
+    .scale-note.fifth {
+      background: var(--pillar-rhythm);
+      border-color: var(--pillar-rhythm);
+      color: #fff;
+    }
+    
+    .scale-degrees {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    
+    .scale-degree {
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--color-surface-elevated);
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      color: var(--color-on-surface-dim);
+    }
+    
+    .position-selector {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+      margin-bottom: var(--space-lg);
+      flex-wrap: wrap;
+    }
+    
+    .position-btn {
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+    
+    .position-btn:hover {
+      border-color: var(--color-primary);
+    }
+    
+    .position-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+    
+    .legend {
+      display: flex;
+      gap: var(--space-lg);
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--color-on-surface-dim);
+    }
+    
+    .legend-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+    }
+    
+    .legend-dot.root { background: var(--color-primary); }
+    .legend-dot.third { background: var(--pillar-theory); }
+    .legend-dot.fifth { background: var(--pillar-rhythm); }
+    .legend-dot.seventh { background: #9C27B0; }
+    .legend-dot.other { background: var(--color-surface-elevated); border: 2px solid var(--color-outline); }
+    
+    .common-scales {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: var(--space-md);
+    }
+    
+    .scale-card {
+      background: var(--color-surface-elevated);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .scale-card:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+    }
+    
+    .scale-card.active {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(247, 169, 40, 0.3);
+    }
+    
+    .scale-card__name {
+      font-weight: 600;
+      color: var(--color-on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    
+    .scale-card__desc {
+      font-size: 0.75rem;
+      color: var(--color-on-surface-dim);
+    }
+
+    /* Relative Key Banner */
+    .relative-key-banner {
+      background: linear-gradient(135deg, rgba(247, 169, 40, 0.15), rgba(76, 175, 80, 0.15));
+      border: 2px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      padding: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .relative-key-banner__icon {
+      font-size: 1.5rem;
+    }
+
+    .relative-key-banner__text {
+      flex: 1;
+      color: var(--color-on-surface);
+      font-size: 0.9rem;
+    }
+
+    .relative-key-banner__text strong {
+      color: var(--color-primary);
+    }
+
+    .relative-key-banner__text a {
+      color: var(--pillar-theory);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .relative-key-banner__text a:hover {
+      color: var(--color-primary);
+    }
+
+    /* View Toggles */
+    .view-toggles {
+      display: flex;
+      gap: var(--space-xs);
+      justify-content: center;
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      padding: var(--space-xs) var(--space-md);
+      border: 2px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--color-primary);
+    }
+
+    .toggle-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+
+    /* Enharmonic Toggle */
+    .enharmonic-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      justify-content: center;
+      margin-bottom: var(--space-md);
+    }
+
+    .enharmonic-toggle__label {
+      font-size: 0.75rem;
+      color: var(--color-on-surface-dim);
+    }
+
+    .enharmonic-btn {
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--color-outline);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface);
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: all 0.2s;
+    }
+
+    .enharmonic-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #1a1a1a;
+    }
+
+    /* Chromatic Reference */
+    .chromatic-reference {
+      background: var(--color-surface-container);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .chromatic-reference__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-md);
+      cursor: pointer;
+    }
+
+    .chromatic-reference__title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--color-on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .chromatic-reference__toggle {
+      font-size: 1.25rem;
+      color: var(--color-primary);
+      transition: transform 0.3s;
+    }
+
+    .chromatic-reference__toggle.expanded {
+      transform: rotate(180deg);
+    }
+
+    .chromatic-reference__content {
+      display: none;
+      overflow-x: auto;
+    }
+
+    .chromatic-reference__content.show {
+      display: block;
+    }
+
+    .chromatic-table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+      font-family: 'Courier New', monospace;
+      font-size: 0.75rem;
+    }
+
+    .chromatic-table th,
+    .chromatic-table td {
+      padding: var(--space-xs) var(--space-sm);
+      text-align: center;
+      border: 1px solid var(--color-outline);
+    }
+
+    .chromatic-table th {
+      background: var(--color-surface-elevated);
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .chromatic-table td {
+      color: var(--color-on-surface);
+    }
+
+    .chromatic-table td.landmark {
+      background: rgba(247, 169, 40, 0.2);
+      font-weight: 600;
+    }
+
+    .chromatic-table td.octave {
+      background: rgba(76, 175, 80, 0.2);
+      font-weight: 600;
+    }
+
+    .chromatic-table .string-label {
+      font-weight: 600;
+      color: var(--color-primary);
+      background: var(--color-surface-elevated);
+    }
+
+    /* Find the Note Game */
+    .note-game {
+      background: var(--color-surface-container);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+      text-align: center;
+    }
+
+    .note-game__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-md);
+      cursor: pointer;
+    }
+
+    .note-game__title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--color-on-surface);
+    }
+
+    .note-game__content {
+      display: none;
+    }
+
+    .note-game__content.show {
+      display: block;
+    }
+
+    .note-game__prompt {
+      font-size: 1.5rem;
+      color: var(--color-primary);
+      margin-bottom: var(--space-lg);
+    }
+
+    .note-game__prompt span {
+      font-weight: 700;
+      font-size: 2rem;
+    }
+
+    .note-game__fretboard {
+      background: var(--color-surface-elevated);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      overflow-x: auto;
+      margin-bottom: var(--space-lg);
+    }
+
+    .note-game__stats {
+      display: flex;
+      gap: var(--space-lg);
+      justify-content: center;
+      margin-bottom: var(--space-md);
+    }
+
+    .note-game__stat {
+      text-align: center;
+    }
+
+    .note-game__stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .note-game__stat-label {
+      font-size: 0.75rem;
+      color: var(--color-on-surface-dim);
+    }
+
+    .note-game__buttons {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+    }
+
+    .note-game__btn {
+      padding: var(--space-sm) var(--space-lg);
+      border: 2px solid var(--color-primary);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--color-primary);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .note-game__btn:hover {
+      background: var(--color-primary);
+      color: #1a1a1a;
+    }
+
+    .note-game__btn--primary {
+      background: var(--color-primary);
+      color: #1a1a1a;
+    }
+
+    .note-game__feedback {
+      padding: var(--space-md);
+      border-radius: var(--radius-sm);
+      margin-top: var(--space-md);
+      font-weight: 600;
+    }
+
+    .note-game__feedback.correct {
+      background: rgba(76, 175, 80, 0.2);
+      color: var(--pillar-theory);
+    }
+
+    .note-game__feedback.incorrect {
+      background: rgba(232, 89, 63, 0.2);
+      color: var(--pillar-mechanics);
+    }
+
+    /* Scales responsive styles */
+    @media (max-width: 600px) {
+      .scale-controls {
+        gap: var(--space-sm);
+      }
+
+      .control-group {
+        width: 100%;
+      }
+
+      .control-btn {
+        padding: var(--space-xs) var(--space-sm);
+        font-size: 0.75rem;
+        min-width: 36px;
+      }
+
+      .fretboard-container {
+        padding: var(--space-sm);
+        margin-bottom: var(--space-lg);
+      }
+
+      .fretboard {
+        min-width: 600px;
+        height: 160px;
+      }
+
+      .scale-info {
+        padding: var(--space-md);
+      }
+
+      .scale-info__header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .scale-info__title {
+        font-size: 1.25rem;
+      }
+
+      .common-scales {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: var(--space-sm);
+      }
+
+      .scale-card {
+        padding: var(--space-sm);
+      }
+
+      .legend {
+        gap: var(--space-sm);
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .note-game {
+        padding: var(--space-md);
+      }
+
+      .note-game__display {
+        font-size: 2.5rem;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .fretboard {
+        min-width: 500px;
+        height: 140px;
+      }
+
+      .control-btn {
+        padding: 4px 6px;
+        font-size: 0.6875rem;
+        min-width: 32px;
+      }
+
+      .common-scales {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="amp-cabinet">
+      <div class="amp-panel">
+        <a href="index.html" class="amp-logo" style="text-decoration: none;">5-PILLAR AMP</a>
+        <div class="amp-controls">
+          <div class="amp-vu">
+            <div class="amp-vu__display">
+              <div class="amp-vu__needle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="amp-speaker">
+        <h1 class="amp-speaker__title">
+          <span class="led"></span>
+          Scale Library
+        </h1>
+        <p class="amp-speaker__subtitle">Visual fretboard diagrams for scales</p>
+      </div>
+    </section>
+
+    <section class="pedalboard">
+      <nav class="nav-tools">
+        <a href="index.html" class="nav-tool">Home</a>
+        <a href="chords.html" class="nav-tool">Chords</a>
+        <a href="scales.html" class="nav-tool active">Scales</a>
+        <a href="circle-of-fifths.html" class="nav-tool">Circle of 5ths</a>
+        <a href="metronome.html" class="nav-tool">Metronome</a>
+        <a href="tuner.html" class="nav-tool">Tuner</a>
+        <a href="practice.html" class="nav-tool">Practice</a>
+      </nav>
+
+      <div class="scale-controls">
+        <div class="control-group">
+          <span class="control-label">Root Note</span>
+          <div class="control-buttons" id="root-buttons"></div>
+        </div>
+      </div>
+
+      <!-- Enharmonic Toggle -->
+      <div class="enharmonic-toggle">
+        <span class="enharmonic-toggle__label">Note Names:</span>
+        <button class="enharmonic-btn active" data-mode="sharp">Sharps (#)</button>
+        <button class="enharmonic-btn" data-mode="flat">Flats (b)</button>
+      </div>
+
+      <!-- View Toggles for Chord Tone Highlighting -->
+      <div class="view-toggles">
+        <button class="toggle-btn active" data-view="full">Full Scale</button>
+        <button class="toggle-btn" data-view="arpeggio">Arpeggio (1-3-5-7)</button>
+        <button class="toggle-btn" data-view="triads">Triads (1-3-5)</button>
+      </div>
+
+      <div class="position-selector" id="position-selector">
+        <button class="position-btn active" data-position="all">Full Neck</button>
+        <button class="position-btn" data-position="1">Pos 1</button>
+        <button class="position-btn" data-position="2">Pos 2</button>
+        <button class="position-btn" data-position="3">Pos 3</button>
+        <button class="position-btn" data-position="4">Pos 4</button>
+        <button class="position-btn" data-position="5">Pos 5</button>
+      </div>
+
+      <div class="legend" id="legend">
+        <div class="legend-item"><div class="legend-dot root"></div> Root (1)</div>
+        <div class="legend-item"><div class="legend-dot third"></div> 3rd</div>
+        <div class="legend-item"><div class="legend-dot fifth"></div> 5th</div>
+        <div class="legend-item"><div class="legend-dot seventh"></div> 7th</div>
+        <div class="legend-item"><div class="legend-dot other"></div> Other</div>
+      </div>
+
+      <!-- Relative Key Banner -->
+      <div class="relative-key-banner" id="relative-key-banner">
+        <span class="relative-key-banner__icon">&#128161;</span>
+        <span class="relative-key-banner__text" id="relative-key-text">
+          <strong>A Minor Pentatonic</strong> contains the exact same notes as 
+          <a id="relative-key-link">C Major Pentatonic</a>
+        </span>
+      </div>
+
+      <div class="fretboard-container">
+        <div class="fretboard">
+          <svg class="fretboard-svg" id="fretboard-svg" viewBox="0 0 900 180"></svg>
+        </div>
+      </div>
+
+      <div class="scale-info" id="scale-info">
+        <div class="scale-info__header">
+          <h2 class="scale-info__title" id="scale-title">A Minor Pentatonic</h2>
+          <div class="scale-info__formula" id="scale-formula">1 - b3 - 4 - 5 - b7</div>
+        </div>
+        <h3 style="color: var(--color-on-surface); margin-bottom: var(--space-sm); font-size: 0.875rem;">Notes in Scale</h3>
+        <div class="scale-notes" id="scale-notes"></div>
+        <h3 style="color: var(--color-on-surface); margin-bottom: var(--space-sm); margin-top: var(--space-lg); font-size: 0.875rem;">Intervals</h3>
+        <div class="scale-degrees" id="scale-degrees"></div>
+      </div>
+
+      <!-- Chromatic Note Reference Chart -->
+      <div class="chromatic-reference">
+        <div class="chromatic-reference__header" id="chromatic-header">
+          <h3 class="chromatic-reference__title">&#127929; Chromatic Fretboard Reference</h3>
+          <span class="chromatic-reference__toggle" id="chromatic-toggle">&#9660;</span>
+        </div>
+        <div class="chromatic-reference__content" id="chromatic-content">
+          <table class="chromatic-table" id="chromatic-table"></table>
+          <p style="text-align: center; color: var(--color-on-surface-dim); font-size: 0.75rem; margin-top: var(--space-md);">
+            <strong>Highlighted frets:</strong> Fret markers (3, 5, 7, 9, 12) are learning landmarks. Fret 12 = octave (notes repeat).
+          </p>
+        </div>
+      </div>
+
+      <!-- Find the Note Game -->
+      <div class="note-game">
+        <div class="note-game__header" id="game-header">
+          <h3 class="note-game__title">&#127918; Find the Note Game</h3>
+          <span class="chromatic-reference__toggle" id="game-toggle">&#9660;</span>
+        </div>
+        <div class="note-game__content" id="game-content">
+          <div class="note-game__prompt" id="game-prompt">
+            Find all <span id="target-note">G</span> notes on the fretboard!
+          </div>
+          <div class="note-game__fretboard">
+            <svg id="game-fretboard" viewBox="0 0 900 180" style="width: 100%; min-width: 700px; height: 180px;"></svg>
+          </div>
+          <div class="note-game__stats">
+            <div class="note-game__stat">
+              <div class="note-game__stat-value" id="game-found">0</div>
+              <div class="note-game__stat-label">Found</div>
+            </div>
+            <div class="note-game__stat">
+              <div class="note-game__stat-value" id="game-total">0</div>
+              <div class="note-game__stat-label">Total</div>
+            </div>
+            <div class="note-game__stat">
+              <div class="note-game__stat-value" id="game-streak">0</div>
+              <div class="note-game__stat-label">Streak</div>
+            </div>
+          </div>
+          <div class="note-game__buttons">
+            <button class="note-game__btn note-game__btn--primary" id="new-game-btn">New Note</button>
+            <button class="note-game__btn" id="show-answers-btn">Show All</button>
+          </div>
+          <div class="note-game__feedback" id="game-feedback" style="display: none;"></div>
+        </div>
+      </div>
+
+      <h3 style="color: var(--color-on-surface); margin-bottom: var(--space-md); text-align: center;">Select a Scale</h3>
+      <div class="common-scales" id="scale-cards"></div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__text">5-Pillar Guitar Mastery System</p>
+    </footer>
+  </div>
+
+  <script>
+    const NOTES = ['A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#'];
+    const NOTES_FLAT = ['A', 'Bb', 'B', 'C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab'];
+    
+    const STRING_NOTES = [
+      ['E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#'],
+      ['B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#'],
+      ['G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
+      ['D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#'],
+      ['A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#'],
+      ['E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#']
+    ];
+
+    // Relative Major/Minor relationships (3 semitones up from minor = relative major)
+    const RELATIVE_KEYS = {
+      'A': 'C', 'A#': 'C#', 'B': 'D', 'C': 'Eb', 'C#': 'E', 'D': 'F',
+      'D#': 'F#', 'E': 'G', 'F': 'Ab', 'F#': 'A', 'G': 'Bb', 'G#': 'B'
+    };
+
+    const SCALES = {
+      'minor_pentatonic': {
+        name: 'Minor Pentatonic',
+        intervals: [0, 3, 5, 7, 10],
+        formula: '1 - b3 - 4 - 5 - b7',
+        degrees: ['Root', 'Minor 3rd', 'Perfect 4th', 'Perfect 5th', 'Minor 7th'],
+        description: 'The most common scale for blues and rock guitar solos.',
+        isMinor: true,
+        relativeType: 'major_pentatonic',
+        positions: {
+          1: { startFret: 0, endFret: 3 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'major_pentatonic': {
+        name: 'Major Pentatonic',
+        intervals: [0, 2, 4, 7, 9],
+        formula: '1 - 2 - 3 - 5 - 6',
+        degrees: ['Root', 'Major 2nd', 'Major 3rd', 'Perfect 5th', 'Major 6th'],
+        description: 'Bright, happy sounding scale. Great for country and pop.',
+        isMinor: false,
+        relativeType: 'minor_pentatonic',
+        positions: {
+          1: { startFret: 0, endFret: 3 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 7 },
+          4: { startFret: 6, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'major': {
+        name: 'Major (Ionian)',
+        intervals: [0, 2, 4, 5, 7, 9, 11],
+        formula: '1 - 2 - 3 - 4 - 5 - 6 - 7',
+        degrees: ['Root', 'Major 2nd', 'Major 3rd', 'Perfect 4th', 'Perfect 5th', 'Major 6th', 'Major 7th'],
+        description: 'The foundation of Western music theory.',
+        isMinor: false,
+        relativeType: 'natural_minor',
+        positions: {
+          1: { startFret: 0, endFret: 4 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'natural_minor': {
+        name: 'Natural Minor (Aeolian)',
+        intervals: [0, 2, 3, 5, 7, 8, 10],
+        formula: '1 - 2 - b3 - 4 - 5 - b6 - b7',
+        degrees: ['Root', 'Major 2nd', 'Minor 3rd', 'Perfect 4th', 'Perfect 5th', 'Minor 6th', 'Minor 7th'],
+        description: 'Sad, melancholic sound. Relative minor of major scale.',
+        isMinor: true,
+        relativeType: 'major',
+        positions: {
+          1: { startFret: 0, endFret: 3 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'blues': {
+        name: 'Blues Scale',
+        intervals: [0, 3, 5, 6, 7, 10],
+        formula: '1 - b3 - 4 - b5 - 5 - b7',
+        degrees: ['Root', 'Minor 3rd', 'Perfect 4th', 'Dim 5th (Blue Note)', 'Perfect 5th', 'Minor 7th'],
+        description: 'Minor pentatonic with the "blue note" (b5) added.',
+        isMinor: true,
+        relativeType: null,
+        positions: {
+          1: { startFret: 0, endFret: 3 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'dorian': {
+        name: 'Dorian Mode',
+        intervals: [0, 2, 3, 5, 7, 9, 10],
+        formula: '1 - 2 - b3 - 4 - 5 - 6 - b7',
+        degrees: ['Root', 'Major 2nd', 'Minor 3rd', 'Perfect 4th', 'Perfect 5th', 'Major 6th', 'Minor 7th'],
+        description: 'Minor sound with a raised 6th. Great for jazz and funk.',
+        isMinor: true,
+        relativeType: null,
+        positions: {
+          1: { startFret: 0, endFret: 3 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'mixolydian': {
+        name: 'Mixolydian Mode',
+        intervals: [0, 2, 4, 5, 7, 9, 10],
+        formula: '1 - 2 - 3 - 4 - 5 - 6 - b7',
+        degrees: ['Root', 'Major 2nd', 'Major 3rd', 'Perfect 4th', 'Perfect 5th', 'Major 6th', 'Minor 7th'],
+        description: 'Major scale with a b7. Dominant, bluesy rock sound.',
+        isMinor: false,
+        relativeType: null,
+        positions: {
+          1: { startFret: 0, endFret: 4 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'harmonic_minor': {
+        name: 'Harmonic Minor',
+        intervals: [0, 2, 3, 5, 7, 8, 11],
+        formula: '1 - 2 - b3 - 4 - 5 - b6 - 7',
+        degrees: ['Root', 'Major 2nd', 'Minor 3rd', 'Perfect 4th', 'Perfect 5th', 'Minor 6th', 'Major 7th'],
+        description: 'Exotic, Middle Eastern flavor. Classical and neoclassical metal.',
+        isMinor: true,
+        relativeType: null,
+        positions: {
+          1: { startFret: 0, endFret: 4 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'phrygian': {
+        name: 'Phrygian Mode',
+        intervals: [0, 1, 3, 5, 7, 8, 10],
+        formula: '1 - b2 - b3 - 4 - 5 - b6 - b7',
+        degrees: ['Root', 'Minor 2nd', 'Minor 3rd', 'Perfect 4th', 'Perfect 5th', 'Minor 6th', 'Minor 7th'],
+        description: 'Dark, Spanish/Flamenco flavor. Metal and prog rock.',
+        isMinor: true,
+        relativeType: null,
+        positions: {
+          1: { startFret: 0, endFret: 3 },
+          2: { startFret: 2, endFret: 5 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 10 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      },
+      'lydian': {
+        name: 'Lydian Mode',
+        intervals: [0, 2, 4, 6, 7, 9, 11],
+        formula: '1 - 2 - 3 - #4 - 5 - 6 - 7',
+        degrees: ['Root', 'Major 2nd', 'Major 3rd', 'Aug 4th', 'Perfect 5th', 'Major 6th', 'Major 7th'],
+        description: 'Dreamy, floating quality. Film scores and prog rock.',
+        isMinor: false,
+        relativeType: null,
+        positions: {
+          1: { startFret: 0, endFret: 4 },
+          2: { startFret: 2, endFret: 6 },
+          3: { startFret: 4, endFret: 8 },
+          4: { startFret: 7, endFret: 11 },
+          5: { startFret: 9, endFret: 12 }
+        }
+      }
+    };
+
+    let currentRoot = 'A';
+    let currentScale = 'minor_pentatonic';
+    let currentPosition = 'all';
+    let currentView = 'full';
+    let useFlats = false;
+
+    // Game state
+    let gameState = {
+      targetNote: 'G',
+      found: [],
+      total: 0,
+      streak: 0
+    };
+
+    function getScaleNotes(root, intervals) {
+      const rootIndex = NOTES.indexOf(root);
+      return intervals.map(interval => {
+        const noteIndex = (rootIndex + interval) % 12;
+        return NOTES[noteIndex];
+      });
+    }
+
+    function getNoteDisplayName(note) {
+      const noteIndex = NOTES.indexOf(note);
+      if (useFlats) {
+        return NOTES_FLAT[noteIndex];
+      }
+      return note;
+    }
+
+    function getRelativeKey(root, isMinor) {
+      if (isMinor) {
+        // Minor to Major: go up 3 semitones
+        const rootIndex = NOTES.indexOf(root);
+        return NOTES[(rootIndex + 3) % 12];
+      } else {
+        // Major to Minor: go down 3 semitones (or up 9)
+        const rootIndex = NOTES.indexOf(root);
+        return NOTES[(rootIndex + 9) % 12];
+      }
+    }
+
+    function updateRelativeKeyBanner() {
+      const scale = SCALES[currentScale];
+      const banner = document.getElementById('relative-key-banner');
+      const text = document.getElementById('relative-key-text');
+      const link = document.getElementById('relative-key-link');
+
+      if (scale.relativeType) {
+        banner.style.display = 'flex';
+        const relativeRoot = getRelativeKey(currentRoot, scale.isMinor);
+        const relativeScale = SCALES[scale.relativeType];
+        
+        const currentName = `${getNoteDisplayName(currentRoot)} ${scale.name}`;
+        const relativeName = `${getNoteDisplayName(relativeRoot)} ${relativeScale.name}`;
+        
+        text.innerHTML = `<strong>${currentName}</strong> contains the exact same notes as <a id="relative-key-link">${relativeName}</a>`;
+        
+        document.getElementById('relative-key-link').onclick = () => {
+          currentRoot = relativeRoot;
+          currentScale = scale.relativeType;
+          renderRootButtons();
+          renderScaleCards();
+          drawFretboard();
+          updateScaleInfo();
+          updateRelativeKeyBanner();
+        };
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function getIntervalDegree(interval) {
+      const degrees = {
+        0: 'root',
+        2: '2nd',
+        3: 'b3',
+        4: '3rd',
+        5: '4th',
+        6: 'b5',
+        7: '5th',
+        8: 'b6',
+        9: '6th',
+        10: 'b7',
+        11: '7th'
+      };
+      return degrees[interval] || '';
+    }
+
+    function isChordTone(interval, view) {
+      if (view === 'full') return true;
+      if (view === 'triads') return [0, 3, 4, 7].includes(interval); // root, 3rds, 5th
+      if (view === 'arpeggio') return [0, 3, 4, 7, 10, 11].includes(interval); // root, 3rds, 5th, 7ths
+      return true;
+    }
+
+    function drawFretboard() {
+      const svg = document.getElementById('fretboard-svg');
+      const scale = SCALES[currentScale];
+      const scaleNotes = getScaleNotes(currentRoot, scale.intervals);
+      
+      const width = 900;
+      const height = 180;
+      const startX = 50;
+      const fretWidth = 50;
+      const stringSpacing = 25;
+      const startY = 30;
+      const numFrets = 15;
+      
+      let html = '';
+      
+      html += `<rect x="0" y="${startY}" width="${startX}" height="${stringSpacing * 5}" fill="#2d2d2d" rx="3"/>`;
+      
+      for (let fret = 0; fret <= numFrets; fret++) {
+        const x = startX + fret * fretWidth;
+        const fretColor = fret === 0 ? '#ddd' : '#666';
+        const fretThickness = fret === 0 ? 4 : 2;
+        html += `<line x1="${x}" y1="${startY}" x2="${x}" y2="${startY + stringSpacing * 5}" stroke="${fretColor}" stroke-width="${fretThickness}"/>`;
+        
+        if (fret > 0) {
+          html += `<text x="${x - fretWidth/2}" y="${height - 5}" fill="#666" font-size="10" text-anchor="middle">${fret}</text>`;
+        }
+      }
+      
+      const dotFrets = [3, 5, 7, 9, 12, 15];
+      dotFrets.forEach(fret => {
+        if (fret <= numFrets) {
+          const x = startX + (fret - 0.5) * fretWidth;
+          if (fret === 12) {
+            html += `<circle cx="${x}" cy="${startY + stringSpacing * 1.5}" r="6" fill="#444"/>`;
+            html += `<circle cx="${x}" cy="${startY + stringSpacing * 3.5}" r="6" fill="#444"/>`;
+          } else {
+            html += `<circle cx="${x}" cy="${startY + stringSpacing * 2.5}" r="6" fill="#444"/>`;
+          }
+        }
+      });
+      
+      for (let string = 0; string < 6; string++) {
+        const y = startY + string * stringSpacing;
+        const thickness = 1 + (5 - string) * 0.3;
+        html += `<line x1="0" y1="${y}" x2="${startX + numFrets * fretWidth}" y2="${y}" stroke="#888" stroke-width="${thickness}"/>`;
+        html += `<text x="15" y="${y + 4}" fill="#aaa" font-size="11" text-anchor="middle" font-weight="600">${STRING_NOTES[string][0]}</text>`;
+      }
+      
+      for (let string = 0; string < 6; string++) {
+        for (let fret = 0; fret <= numFrets; fret++) {
+          const note = STRING_NOTES[string][fret];
+          
+          if (scaleNotes.includes(note)) {
+            if (currentPosition !== 'all') {
+              const pos = scale.positions[currentPosition];
+              if (fret < pos.startFret || fret > pos.endFret) continue;
+            }
+            
+            const intervalIndex = scaleNotes.indexOf(note);
+            const interval = scale.intervals[intervalIndex];
+            
+            // Check if this note should be shown based on view mode
+            if (!isChordTone(interval, currentView)) continue;
+            
+            const x = fret === 0 ? startX - 15 : startX + (fret - 0.5) * fretWidth;
+            const y = startY + string * stringSpacing;
+            
+            let fillColor = '#555';
+            let strokeColor = '#888';
+            let textColor = '#fff';
+            let opacity = currentView === 'full' ? 1 : 1;
+            
+            if (interval === 0) {
+              fillColor = '#F7A928';
+              strokeColor = '#F7A928';
+              textColor = '#1a1a1a';
+            } else if (interval === 3 || interval === 4) {
+              fillColor = '#4CAF50';
+              strokeColor = '#4CAF50';
+            } else if (interval === 7) {
+              fillColor = '#2196F3';
+              strokeColor = '#2196F3';
+            } else if (interval === 10 || interval === 11) {
+              fillColor = '#9C27B0';
+              strokeColor = '#9C27B0';
+            }
+            
+            html += `<circle cx="${x}" cy="${y}" r="11" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2" opacity="${opacity}"/>`;
+            html += `<text x="${x}" y="${y + 4}" fill="${textColor}" font-size="10" text-anchor="middle" font-weight="600">${getNoteDisplayName(note).replace('#', '')}</text>`;
+          }
+        }
+      }
+      
+      svg.innerHTML = html;
+    }
+
+    function updateScaleInfo() {
+      const scale = SCALES[currentScale];
+      const scaleNotes = getScaleNotes(currentRoot, scale.intervals);
+      
+      document.getElementById('scale-title').textContent = `${getNoteDisplayName(currentRoot)} ${scale.name}`;
+      document.getElementById('scale-formula').textContent = scale.formula;
+      
+      document.getElementById('scale-notes').innerHTML = scaleNotes.map((note, i) => {
+        const interval = scale.intervals[i];
+        let className = 'scale-note';
+        if (interval === 0) className += ' root';
+        else if (interval === 3 || interval === 4) className += ' third';
+        else if (interval === 7) className += ' fifth';
+        return `<div class="${className}">${getNoteDisplayName(note)}</div>`;
+      }).join('');
+      
+      document.getElementById('scale-degrees').innerHTML = scale.degrees.map(deg => 
+        `<span class="scale-degree">${deg}</span>`
+      ).join('');
+    }
+
+    function renderRootButtons() {
+      const container = document.getElementById('root-buttons');
+      const displayNotes = useFlats ? NOTES_FLAT : NOTES;
+      container.innerHTML = NOTES.map((note, i) => `
+        <button class="control-btn ${note === currentRoot ? 'active' : ''}" data-root="${note}">
+          ${displayNotes[i].replace('#', '#').replace('b', 'b')}
+        </button>
+      `).join('');
+      
+      container.querySelectorAll('.control-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentRoot = btn.dataset.root;
+          renderRootButtons();
+          drawFretboard();
+          updateScaleInfo();
+          updateRelativeKeyBanner();
+        });
+      });
+    }
+
+    function renderScaleCards() {
+      const container = document.getElementById('scale-cards');
+      container.innerHTML = Object.entries(SCALES).map(([key, scale]) => `
+        <div class="scale-card ${key === currentScale ? 'active' : ''}" data-scale="${key}">
+          <div class="scale-card__name">${scale.name}</div>
+          <div class="scale-card__desc">${scale.description}</div>
+        </div>
+      `).join('');
+      
+      container.querySelectorAll('.scale-card').forEach(card => {
+        card.addEventListener('click', () => {
+          currentScale = card.dataset.scale;
+          renderScaleCards();
+          drawFretboard();
+          updateScaleInfo();
+          updateRelativeKeyBanner();
+        });
+      });
+    }
+
+    function renderChromaticTable() {
+      const stringNames = ['e (1st)', 'B (2nd)', 'G (3rd)', 'D (4th)', 'A (5th)', 'E (6th)'];
+      const landmarks = [3, 5, 7, 9, 12, 15];
+      
+      let html = '<thead><tr><th>String</th>';
+      for (let f = 0; f <= 12; f++) {
+        html += `<th>${f}</th>`;
+      }
+      html += '</tr></thead><tbody>';
+      
+      for (let s = 0; s < 6; s++) {
+        html += `<tr><td class="string-label">${stringNames[s]}</td>`;
+        for (let f = 0; f <= 12; f++) {
+          const note = STRING_NOTES[s][f];
+          const displayNote = useFlats ? NOTES_FLAT[NOTES.indexOf(note)] : note;
+          let className = '';
+          if (f === 12) className = 'octave';
+          else if (landmarks.includes(f)) className = 'landmark';
+          html += `<td class="${className}">${displayNote}</td>`;
+        }
+        html += '</tr>';
+      }
+      html += '</tbody>';
+      
+      document.getElementById('chromatic-table').innerHTML = html;
+    }
+
+    // Find the Note Game
+    function initGame() {
+      const notes = ['C', 'D', 'E', 'F', 'G', 'A', 'B']; // Natural notes only for game
+      gameState.targetNote = notes[Math.floor(Math.random() * notes.length)];
+      gameState.found = [];
+      gameState.total = getNotePositions(gameState.targetNote).length;
+      
+      document.getElementById('target-note').textContent = gameState.targetNote;
+      document.getElementById('game-found').textContent = '0';
+      document.getElementById('game-total').textContent = gameState.total;
+      document.getElementById('game-feedback').style.display = 'none';
+      
+      drawGameFretboard();
+    }
+
+    function getNotePositions(targetNote) {
+      const positions = [];
+      for (let s = 0; s < 6; s++) {
+        for (let f = 0; f <= 12; f++) {
+          if (STRING_NOTES[s][f] === targetNote) {
+            positions.push({ string: s, fret: f });
+          }
+        }
+      }
+      return positions;
+    }
+
+    function drawGameFretboard(showAnswers = false) {
+      const svg = document.getElementById('game-fretboard');
+      const width = 900;
+      const height = 180;
+      const startX = 50;
+      const fretWidth = 60;
+      const stringSpacing = 25;
+      const startY = 30;
+      const numFrets = 12;
+      
+      let html = '';
+      
+      html += `<rect x="0" y="${startY}" width="${startX}" height="${stringSpacing * 5}" fill="#2d2d2d" rx="3"/>`;
+      
+      for (let fret = 0; fret <= numFrets; fret++) {
+        const x = startX + fret * fretWidth;
+        const fretColor = fret === 0 ? '#ddd' : '#666';
+        const fretThickness = fret === 0 ? 4 : 2;
+        html += `<line x1="${x}" y1="${startY}" x2="${x}" y2="${startY + stringSpacing * 5}" stroke="${fretColor}" stroke-width="${fretThickness}"/>`;
+        if (fret > 0) {
+          html += `<text x="${x - fretWidth/2}" y="${height - 5}" fill="#666" font-size="10" text-anchor="middle">${fret}</text>`;
+        }
+      }
+      
+      const dotFrets = [3, 5, 7, 9, 12];
+      dotFrets.forEach(fret => {
+        if (fret <= numFrets) {
+          const x = startX + (fret - 0.5) * fretWidth;
+          if (fret === 12) {
+            html += `<circle cx="${x}" cy="${startY + stringSpacing * 1.5}" r="6" fill="#444"/>`;
+            html += `<circle cx="${x}" cy="${startY + stringSpacing * 3.5}" r="6" fill="#444"/>`;
+          } else {
+            html += `<circle cx="${x}" cy="${startY + stringSpacing * 2.5}" r="6" fill="#444"/>`;
+          }
+        }
+      });
+      
+      for (let string = 0; string < 6; string++) {
+        const y = startY + string * stringSpacing;
+        const thickness = 1 + (5 - string) * 0.3;
+        html += `<line x1="0" y1="${y}" x2="${startX + numFrets * fretWidth}" y2="${y}" stroke="#888" stroke-width="${thickness}"/>`;
+        html += `<text x="15" y="${y + 4}" fill="#aaa" font-size="11" text-anchor="middle" font-weight="600">${STRING_NOTES[string][0]}</text>`;
+      }
+      
+      // Draw clickable areas and found notes
+      for (let s = 0; s < 6; s++) {
+        for (let f = 0; f <= numFrets; f++) {
+          const x = f === 0 ? startX - 15 : startX + (f - 0.5) * fretWidth;
+          const y = startY + s * stringSpacing;
+          const note = STRING_NOTES[s][f];
+          const isTarget = note === gameState.targetNote;
+          const isFound = gameState.found.some(p => p.string === s && p.fret === f);
+          
+          if (isFound || (showAnswers && isTarget)) {
+            html += `<circle cx="${x}" cy="${y}" r="12" fill="${isFound ? '#4CAF50' : '#F7A928'}" stroke="${isFound ? '#4CAF50' : '#F7A928'}" stroke-width="2"/>`;
+            html += `<text x="${x}" y="${y + 4}" fill="#1a1a1a" font-size="11" text-anchor="middle" font-weight="700">${note}</text>`;
+          } else {
+            // Invisible clickable circle
+            html += `<circle cx="${x}" cy="${y}" r="12" fill="transparent" stroke="transparent" cursor="pointer" class="game-click" data-string="${s}" data-fret="${f}"/>`;
+          }
+        }
+      }
+      
+      svg.innerHTML = html;
+      
+      // Add click handlers
+      svg.querySelectorAll('.game-click').forEach(el => {
+        el.addEventListener('click', handleGameClick);
+        el.style.cursor = 'pointer';
+      });
+    }
+
+    function handleGameClick(e) {
+      const s = parseInt(e.target.dataset.string);
+      const f = parseInt(e.target.dataset.fret);
+      const note = STRING_NOTES[s][f];
+      const feedback = document.getElementById('game-feedback');
+      
+      if (note === gameState.targetNote) {
+        gameState.found.push({ string: s, fret: f });
+        gameState.streak++;
+        document.getElementById('game-found').textContent = gameState.found.length;
+        document.getElementById('game-streak').textContent = gameState.streak;
+        
+        if (gameState.found.length === gameState.total) {
+          feedback.textContent = `Perfect! You found all ${gameState.total} ${gameState.targetNote} notes!`;
+          feedback.className = 'note-game__feedback correct';
+          feedback.style.display = 'block';
+        }
+        
+        drawGameFretboard();
+      } else {
+        gameState.streak = 0;
+        document.getElementById('game-streak').textContent = '0';
+        feedback.textContent = `That's ${note}, not ${gameState.targetNote}. Try again!`;
+        feedback.className = 'note-game__feedback incorrect';
+        feedback.style.display = 'block';
+        
+        // Flash the clicked position
+        const svg = document.getElementById('game-fretboard');
+        const x = f === 0 ? 35 : 50 + (f - 0.5) * 60;
+        const y = 30 + s * 25;
+        const flash = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        flash.setAttribute('cx', x);
+        flash.setAttribute('cy', y);
+        flash.setAttribute('r', '12');
+        flash.setAttribute('fill', '#E8593F');
+        flash.setAttribute('opacity', '0.7');
+        svg.appendChild(flash);
+        setTimeout(() => flash.remove(), 300);
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('position-selector').addEventListener('click', (e) => {
+      if (e.target.classList.contains('position-btn')) {
+        document.querySelectorAll('.position-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        currentPosition = e.target.dataset.position;
+        drawFretboard();
+      }
+    });
+
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentView = btn.dataset.view;
+        drawFretboard();
+      });
+    });
+
+    document.querySelectorAll('.enharmonic-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.enharmonic-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        useFlats = btn.dataset.mode === 'flat';
+        renderRootButtons();
+        drawFretboard();
+        updateScaleInfo();
+        updateRelativeKeyBanner();
+        renderChromaticTable();
+      });
+    });
+
+    // Collapsible sections
+    document.getElementById('chromatic-header').addEventListener('click', () => {
+      const content = document.getElementById('chromatic-content');
+      const toggle = document.getElementById('chromatic-toggle');
+      content.classList.toggle('show');
+      toggle.classList.toggle('expanded');
+    });
+
+    document.getElementById('game-header').addEventListener('click', () => {
+      const content = document.getElementById('game-content');
+      const toggle = document.getElementById('game-toggle');
+      content.classList.toggle('show');
+      toggle.classList.toggle('expanded');
+      if (content.classList.contains('show')) {
+        initGame();
+      }
+    });
+
+    document.getElementById('new-game-btn').addEventListener('click', initGame);
+    document.getElementById('show-answers-btn').addEventListener('click', () => {
+      drawGameFretboard(true);
+    });
+
+    // Initialize
+    renderRootButtons();
+    renderScaleCards();
+    drawFretboard();
+    updateScaleInfo();
+    updateRelativeKeyBanner();
+    renderChromaticTable();
+  </script>
+</body>
+</html>
